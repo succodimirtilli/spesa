@@ -144,7 +144,7 @@ li.it{display:grid;grid-template-columns:minmax(0,1fr) 48px;padding-left:4px;ali
     <div class="who"><b id="chi"></b><span class="sep"></span><button class="stato" id="refresh" type="button" title="Sincronizza ora"><span class="dot" id="dot"></span><span id="syncTxt">Connessione…</span></button></div>
   </header>
 
-  <div class="cfg" id="cfg" hidden><b>Manca l'indirizzo dello script.</b> Apri <code>index.html</code> e incolla l'URL che finisce in <code>/exec</code> nella riga <code>const URL_SCRIPT = "";</code></div>
+  <div class="cfg" id="cfg" hidden><b>Manca l'indirizzo dello script.</b> Apri il file <code>config.js</code> e incolla l'URL che finisce in <code>/exec</code> tra le virgolette</div>
 
   <nav class="tabs" role="tablist">
     <button role="tab" id="tabLista" aria-selected="true">Lista<span class="n" id="nOpen" hidden></span></button>
@@ -183,11 +183,26 @@ li.it{display:grid;grid-template-columns:minmax(0,1fr) 48px;padding-left:4px;ali
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>Annulla</button></div>
 
+<!-- controllo di avvio: se il programma non parte, mostra il motivo invece della pagina vuota -->
+<div id="avvio" hidden style="margin:20px 14px;padding:16px;border-radius:14px;background:var(--soft);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif"></div>
 <script>
-/* ============ CONFIGURAZIONE ============
- * Incolla qui l'URL del deployment dello script (quello che finisce in /exec). */
-const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwIQGF3W8Ws52kNJR7cW5hrdCIwnxQ4tSUlmuZ9K5TOp7Ct-RGC1nCnZVbuumso_dI_PA/exec";
-/* ======================================== */
+window.erroriAvvio=[];
+window.addEventListener("error",e=>{window.erroriAvvio.push((e.message||"errore")+(e.lineno?" (riga "+e.lineno+")":""))});
+setTimeout(()=>{
+  const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};
+  if(vis("login")||vis("app"))return;
+  const b=document.getElementById("avvio");b.hidden=false;
+  b.innerHTML="<b>L'app non è partita.</b><br>"+(typeof window.URL_SCRIPT!=="string"
+      ?"Il file <code>config.js</code> manca o contiene un errore. La riga deve essere esattamente:<br><code>window.URL_SCRIPT = &quot;https://script.google.com/.../exec&quot;;</code>"
+      :"Errore del programma.")+
+    (window.erroriAvvio.length?"<br><br><small>"+window.erroriAvvio.map(x=>String(x).replace(/[<>&]/g,"")).join("<br>")+"</small>":"")+
+    "<br><br><button onclick='location.reload()' style='min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#2f6b3a;color:#fff;font-weight:600'>Riprova</button>";
+},6000);
+</script>
+<script src="config.js"></script>
+<script>
+/* L'URL dello script sta nel file config.js: index.html non va più modificato. */
+const URL_SCRIPT = (typeof window.URL_SCRIPT === "string" ? window.URL_SCRIPT : "").trim();
 {
 const ICONE={"Frutta":"🍎","Verdura":"🥦","Carne":"🥩","Pesce":"🐟","Salumi e formaggi":"🧀","Latte, uova e frigo":"🥛","Pane e colazione":"🥖","Pasta, riso e dispensa":"🍝","Surgelati":"🧊","Bevande":"💧","Casa e pulizia":"🧽","Igiene personale":"🧴","Altro":"🛒",
   /* Farmacia: casetta con croce verde */
@@ -207,7 +222,7 @@ try{PIN=localStorage.getItem("spesa.pin")||"";NOME=localStorage.getItem("spesa.n
 
 /* ---------- database locale (IndexedDB) ---------- */
 const DB={db:null,
-  apri(){return new Promise(ok=>{try{const r=indexedDB.open("lista-spesa",1);
+  apri(){return new Promise(ok=>{setTimeout(ok,3000);try{const r=indexedDB.open("lista-spesa",1);   /* mai bloccati qui più di 3 s */
     r.onupgradeneeded=()=>r.result.createObjectStore("kv");
     r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ok()}catch(e){ok()}})},
   leggi(k){return new Promise(ok=>{try{const r=this.db.transaction("kv").objectStore("kv").get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch(e){ok()}})},
@@ -507,7 +522,8 @@ function modoLogin(n){nuovo=n;
   $("#lSub").textContent=n?"Avrai una lista tutta tua. Per condividerla, dai il PIN a chi fa la spesa con te.":"Scrivi il tuo PIN per aprire la tua lista.";
   $("#lNuovo").hidden=$("#lConf").hidden=!n;$("#lBtn").textContent=n?"Crea e entra":"Entra";
   $("#lSwitch").textContent=n?"Ho già un PIN: entra":"Sono nuovo: crea il mio PIN";$("#lErr").textContent=""}
-function mostraLogin(msg){$("#app").hidden=true;$("#login").hidden=false;modoLogin(false);$("#lErr").textContent=msg||"";$("#lPin").value="";$("#lPin").focus()}
+function mostraLogin(msg){$("#app").hidden=true;$("#login").hidden=false;modoLogin(false);
+  $("#lErr").textContent=msg||(URL_SCRIPT?"":"Manca l'URL dello script, oppure il file config.js contiene un errore (usa le virgolette dritte \").");$("#lPin").value="";$("#lPin").focus()}
 $("#lSwitch").addEventListener("click",()=>modoLogin(!nuovo));
 $("#login").addEventListener("submit",async e=>{e.preventDefault();
   const pin=$("#lPin").value.trim(),err=$("#lErr");
