@@ -605,10 +605,13 @@ $("#btnScan").addEventListener("click",apriScanner);
 $("#scanChiudi").addEventListener("click",chiudiScanner);
 $("#scanMan").addEventListener("submit",e=>{e.preventDefault();const c=$("#scanNum").value.replace(/\D/g,"");if(c.length<8){notaScan("Servono almeno 8 cifre.");return}chiudiScanner();codiceLetto(c)});
 
+let ultimoErroreProdotto="";
 async function cercaProdotto(ean){
+  ultimoErroreProdotto="";
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
-  try{const r=await fetch(URL_SCRIPT+"?api=prodotto&pin="+encodeURIComponent(PIN)+"&ean="+ean+"&t="+Date.now(),{signal:ac.signal});const j=await r.json();return j&&j.trovato?j:null}
-  catch(e){return null}finally{clearTimeout(tm)}
+  try{const r=await fetch(URL_SCRIPT+"?api=prodotto&pin="+encodeURIComponent(PIN)+"&ean="+ean+"&t="+Date.now(),{signal:ac.signal});const j=await r.json();
+    if(j&&j.trovato)return j;if(j&&j.errore)ultimoErroreProdotto=j.errore;return null}
+  catch(e){ultimoErroreProdotto="ricerca non riuscita ("+(e.name==="AbortError"?"tempo scaduto":e.message)+")";return null}finally{clearTimeout(tm)}
 }
 async function codiceLetto(cod){
   cod=String(cod).replace(/\D/g,"");
@@ -622,7 +625,7 @@ let scelta=null;
 function mostraScelta(cod,prod){
   scelta={cod,prod};
   $("#sceltaProd").innerHTML=prod?`<div class="prod"><b>${esc(prod.nome)}</b><span>${esc([prod.marca,"codice "+cod].filter(Boolean).join(" · "))}</span></div>`
-    :`<div class="prod"><b>Codice ${esc(cod)}</b><span>${navigator.onLine?"Prodotto non presente negli archivi Open Food Facts / Open Beauty Facts":"Sei offline: non posso cercare il nome del prodotto"}</span></div>`;
+    :`<div class="prod"><b>Codice ${esc(cod)}</b><span>${!navigator.onLine?"Sei offline: non posso cercare il nome del prodotto":ultimoErroreProdotto?esc(ultimoErroreProdotto):"Prodotto non presente negli archivi Open Food Facts / Open Beauty Facts"}</span></div>`;
   /* articoli del catalogo più simili al nome del prodotto */
   let prop=[];
   if(prod){
