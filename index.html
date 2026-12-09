@@ -116,9 +116,35 @@ li.it{display:grid;grid-template-columns:minmax(0,1fr) 48px;padding-left:4px;ali
 .giorno .chips{margin-top:6px}
 .giorno .pz{min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;font-size:14px}
 .vuoto{color:var(--mute);font-size:15px;padding:6px 0}
+/* --- azioni rapide (voce, codice a barre) --- */
+.azioni{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.azioni button{min-height:56px;border:1px solid var(--green);background:var(--card);color:var(--green);border-radius:14px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.azioni button svg{width:22px;height:22px;flex:none}
+.azioni button.on{background:var(--red);border-color:var(--red);color:#fff}
+/* --- modalità spesa --- */
+.mspesa{width:100%;min-height:48px;border:1px dashed var(--green);background:var(--soft);color:var(--green);border-radius:12px;font-weight:600;font-size:15px;margin-bottom:4px}
+body.spesa .mspesa{border-style:solid;background:var(--green);color:var(--onGreen)}
+body.spesa li.it{min-height:68px}
+body.spesa .nm{font-size:22px;font-weight:500}
+body.spesa .nm small{font-size:17px}
+body.spesa .del{width:60px;height:60px;font-size:38px}
+body.spesa .rep h2{font-size:23px}
+/* --- finestre (scanner e scelta articolo) --- */
+.modale{position:fixed;inset:0;z-index:10;background:rgba(10,15,11,.72);display:flex;align-items:flex-end;justify-content:center}
+.modale>div{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+.modale h2{font-size:22px;margin-bottom:6px}
+.modale .riga{display:flex;gap:8px;margin-top:10px}
+.modale input,.modale select{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+.modale .chiudi{width:100%;margin-top:12px;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600}
+.video{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:14px;overflow:hidden}
+.video video{width:100%;height:100%;object-fit:cover}
+.video i{position:absolute;left:10%;right:10%;top:42%;height:16%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.nota{color:var(--mute);font-size:14px;margin:8px 0 0}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 4px}
+.prod b{display:block;font-size:17px}.prod span{color:var(--mute);font-size:13px}
 .foot{margin-top:28px;font-size:13px;color:var(--mute);text-align:center}
 .foot a{color:var(--green)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:5;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:20;max-width:92vw;width:max-content;min-width:min(340px,92vw);justify-content:space-between}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 .toast:not(.on){visibility:hidden;transition:transform .2s,visibility 0s .2s}
 .toast button{border:0;background:none;color:var(--red);font-weight:600;min-height:36px;padding:0 6px}
@@ -154,11 +180,16 @@ li.it{display:grid;grid-template-columns:minmax(0,1fr) 48px;padding-left:4px;ali
 
   <!-- ===== LISTA ===== -->
   <section id="vLista">
+    <button class="mspesa" id="modoSpesa" type="button">🛒 Modalità spesa: schermo sempre acceso e scritte grandi</button>
     <main id="list"></main>
   </section>
 
   <!-- ===== AGGIUNGI ===== -->
   <section id="vAgg" hidden>
+    <div class="azioni">
+      <button id="btnVoce" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dì cosa serve</span></button>
+      <button id="btnScan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span>Codice a barre</span></button>
+    </div>
     <div class="cat" style="margin-top:4px">
       <div class="bc" id="bc"></div>
       <div id="catBody"></div>
@@ -180,6 +211,29 @@ li.it{display:grid;grid-template-columns:minmax(0,1fr) 48px;padding-left:4px;ali
   <div class="foot" id="foot"></div>
   </div>
 </div>
+
+<!-- scanner codice a barre -->
+<div class="modale" id="scanBox" hidden><div>
+  <h2>Inquadra il codice a barre</h2>
+  <div class="video" id="scanVideo"><video id="video" playsinline muted></video><i></i></div>
+  <p class="nota" id="scanNota">Tieni il codice dentro il riquadro, ben illuminato.</p>
+  <form class="riga" id="scanMan" autocomplete="off"><input id="scanNum" inputmode="numeric" pattern="[0-9]*" placeholder="…oppure scrivi le cifre" maxlength="14"><button class="btn" type="submit">OK</button></form>
+  <button class="chiudi" id="scanChiudi" type="button">Chiudi</button>
+</div></div>
+
+<!-- scelta dell'articolo per un codice nuovo -->
+<div class="modale" id="sceltaBox" hidden><div>
+  <h2>Che articolo è?</h2>
+  <div id="sceltaProd"></div>
+  <p class="nota">Tocca l'articolo giusto: la prossima volta basterà inquadrare il codice.</p>
+  <div class="chips" id="sceltaChips" style="margin-top:8px"></div>
+  <p class="nota" style="margin-top:14px">Non c'è? Scrivilo tu:</p>
+  <form id="sceltaForm" autocomplete="off">
+    <div class="riga"><input id="sceltaNome" placeholder="Nome articolo" maxlength="60"></div>
+    <div class="riga"><select id="sceltaCat" aria-label="Categoria"></select><button class="btn" type="submit">Aggiungi</button></div>
+  </form>
+  <button class="chiudi" id="sceltaChiudi" type="button">Annulla</button>
+</div></div>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>Annulla</button></div>
 
@@ -257,7 +311,7 @@ async function chiama(ops,corpo,pin){
   return j;
 }
 function applica(st){
-  S={articoli:st.articoli||[],abituali:st.abituali||[],catalogo:(st.catalogo&&st.catalogo.length)?st.catalogo:S.catalogo,foglio:st.foglio||S.foglio};
+  S={articoli:st.articoli||[],abituali:st.abituali||[],catalogo:(st.catalogo&&st.catalogo.length)?st.catalogo:S.catalogo,codici:st.codici||S.codici||[],foglio:st.foglio||S.foglio};
   if(st.utente&&st.utente!==NOME){NOME=st.utente;try{localStorage.setItem("spesa.nome",NOME)}catch(e){}}
   aggiornaReparti();salva();render();
 }
@@ -367,7 +421,7 @@ function addItem(nome,qta,reparto){
   S.articoli.push(o);
   const k=chiave(nome),h=S.abituali.find(x=>x.k===k);
   if(h){h.volte++;h.reparto=reparto}else S.abituali.push({k,nome,reparto,prezzo:0,volte:1});
-  vibra();render();op("aggiungi",o);
+  vibra();render();op("aggiungi",o);return o;
 }
 function togli(a,msg){
   S.articoli=S.articoli.filter(x=>x!==a);render();op("elimina",a.id);
@@ -463,6 +517,137 @@ window.addEventListener("online",()=>{if(Q.length)sincronizza(true)});
 window.addEventListener("offline",sync);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(Q.length)sincronizza(true)}else sincronizza()});
 window.addEventListener("pagehide",()=>{if(Q.length)sincronizza(true)});
+
+/* ---------- ricerca di un articolo per nome (voce e codice a barre) ---------- */
+const radice=w=>w.replace(/[aeiouàèéìòù]+$/,"");                    /* mela/mele -> mel */
+const VUOTE=new Set(["per","con","del","della","dello","dei","degli","delle","di","da","in","al","allo","alla","alle","agli","ai","il","lo","la","le","gli","una","uno"]);
+const radici=t=>chiave(t).split(/[^a-zà-ù0-9]+/).filter(w=>w.length>=3&&!VUOTE.has(w)).map(radice);
+/* Dal testo detto o letto risale all'articolo: [nome, categoria] oppure null */
+function trovaArticolo(testo){
+  const k=chiave(testo);if(!k)return null;
+  const h=S.abituali.find(x=>x.k===k);if(h)return[h.nome,h.reparto];
+  let m=S.catalogo.find(r=>chiave(r[2])===k);if(m)return[m[2],m[0]];
+  const rk=radici(k);if(!rk.length)return null;const rs=rk.join(" ");
+  m=S.catalogo.find(r=>radici(r[2]).join(" ")===rs);if(m)return[m[2],m[0]];               /* stesso articolo al singolare/plurale */
+  const hh=S.abituali.find(x=>radici(x.nome).join(" ")===rs);if(hh)return[hh.nome,hh.reparto];
+  const cand=S.catalogo.filter(r=>{const rr=radici(r[2]);return rk.every(w=>rr.includes(w))});
+  if(cand.length===1)return[cand[0][2],cand[0][0]];                                         /* "parmigiano" -> Parmigiano Reggiano */
+  if(rk.length===1){const t=S.catalogo.find(r=>radici(r[1])[0]===rk[0]);if(t)return[maiuscola(k),t[0]]}  /* nome generico = tipologia: "mele", "pasta" */
+  if(cand.length>1){const n={};cand.forEach(r=>n[r[0]]=(n[r[0]]||0)+1);return[maiuscola(k),Object.keys(n).sort((a,b)=>n[b]-n[a])[0]]}
+  return null;
+}
+const maiuscola=t=>t.charAt(0).toUpperCase()+t.slice(1);
+
+/* ---------- 8. modalità spesa ---------- */
+let modoSpesa=false,wl=null;
+async function tieniAcceso(){try{if("wakeLock"in navigator&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){}}
+function impostaModo(on){
+  modoSpesa=on;document.body.classList.toggle("spesa",on);
+  $("#modoSpesa").textContent=on?"✓ Modalità spesa attiva · tocca per uscire":"🛒 Modalità spesa: schermo sempre acceso e scritte grandi";
+  if(on){tieniAcceso();if(!("wakeLock"in navigator))toast("Questo browser non permette di tenere lo schermo acceso: valgono solo le scritte grandi")}
+  else{try{wl&&wl.release()}catch(e){}wl=null}
+}
+$("#modoSpesa").addEventListener("click",()=>impostaModo(!modoSpesa));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&modoSpesa)tieniAcceso()});   /* Android lo rilascia quando esci */
+
+/* ---------- 9. aggiunta a voce ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,ascolto=false;
+function statoVoce(on){ascolto=on;$("#btnVoce").classList.toggle("on",on);$("#btnVoce span").textContent=on?"Ti ascolto… (tocca per fermare)":"Dì cosa serve"}
+$("#btnVoce").addEventListener("click",()=>{
+  if(!SR){toast("Il riconoscimento vocale non c'è in questo browser: usa Chrome");return}
+  if(ascolto){try{rec.stop()}catch(e){}return}
+  rec=new SR();rec.lang="it-IT";rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;
+  rec.onresult=e=>aggiungiDettato(e.results[0][0].transcript);
+  rec.onerror=e=>toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"Permesso del microfono negato":e.error==="no-speech"?"Non ho sentito niente, riprova":e.error==="network"?"Il riconoscimento vocale richiede la rete":"Microfono: "+e.error);
+  rec.onend=()=>statoVoce(false);
+  try{rec.start();statoVoce(true)}catch(e){statoVoce(false)}
+});
+const QUANT=/^(?:\d+(?:[.,]\d+)?|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|mezzo|mezza|qualche)\s+(?:(?:chil[oi]|kg|litr[oi]|etti?|grammi|pacc(?:o|hi)|confezion[ei]|bottigli[ae]|scatol[ae]|vasett[oi]|barattol[oi]|bust[ae]|cass[ae]|pezz[oi]|rotol[oi])\s+)?(?:di\s+|d['’]\s*)?/;
+const ART=/^(?:(?:il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|un|uno|una)\s+|(?:l|dell|un|d)['’]\s*)/;
+function aggiungiDettato(testo){
+  const parti=chiave(testo).replace(/[.!?]/g,",").split(/\s*(?:,|;|\be\b|\bed\b|\bpoi\b|\banche\b|\bpiù\b)\s*/)
+    .map(p=>p.replace(QUANT,"").replace(ART,"").trim()).filter(p=>p.length>=2);
+  const fatti=[],gia=[];
+  for(const p of parti){
+    const m=trovaArticolo(p),nome=m?m[0]:maiuscola(p),cat=m?m[1]:null;
+    if(aperto(nome)){gia.push(nome);continue}
+    const o=addItem(nome,"",cat);if(o)fatti.push(o);
+  }
+  if(!fatti.length){toast(gia.length?"Già in lista: "+gia.join(", "):`Non ho capito “${testo}”`);return}
+  toast("Aggiunti: "+fatti.map(o=>o.nome).join(", ")+(gia.length?" · già c'erano: "+gia.join(", "):""),()=>{
+    const ids=new Set(fatti.map(o=>o.id));S.articoli=S.articoli.filter(a=>!ids.has(a.id));render();fatti.forEach(o=>op("elimina",o.id))});
+}
+
+/* ---------- 10. codice a barre ---------- */
+let flusso=null,giroScan=null,lettore=null;
+function notaScan(t){$("#scanNota").textContent=t}
+async function apriScanner(){
+  $("#scanBox").hidden=false;$("#scanNum").value="";$("#scanVideo").hidden=false;
+  notaScan("Tieni il codice dentro il riquadro, ben illuminato.");
+  const senza=msg=>{$("#scanVideo").hidden=true;notaScan(msg);$("#scanNum").focus()};
+  if(!("BarcodeDetector"in window))return senza("Su questo browser la lettura con la fotocamera non è disponibile: scrivi le cifre sotto il codice a barre.");
+  try{lettore=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]})}catch(e){return senza("Lettura codici non disponibile: scrivi le cifre.")}
+  try{flusso=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}
+  catch(e){return senza("Non riesco a usare la fotocamera (permesso negato?). Puoi scrivere le cifre.")}
+  if($("#scanBox").hidden){fermaVideo();return}
+  const v=$("#video");v.srcObject=flusso;try{await v.play()}catch(e){}
+  const giro=async()=>{
+    if(!flusso)return;
+    try{const c=await lettore.detect(v);if(c.length&&c[0].rawValue){const cod=c[0].rawValue;chiudiScanner();vibra();codiceLetto(cod);return}}catch(e){}
+    giroScan=setTimeout(giro,200);
+  };
+  giro();
+}
+function fermaVideo(){clearTimeout(giroScan);if(flusso){flusso.getTracks().forEach(t=>t.stop());flusso=null}}
+function chiudiScanner(){fermaVideo();$("#scanBox").hidden=true}
+$("#btnScan").addEventListener("click",apriScanner);
+$("#scanChiudi").addEventListener("click",chiudiScanner);
+$("#scanMan").addEventListener("submit",e=>{e.preventDefault();const c=$("#scanNum").value.replace(/\D/g,"");if(c.length<8){notaScan("Servono almeno 8 cifre.");return}chiudiScanner();codiceLetto(c)});
+
+async function cercaProdotto(ean){
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+  try{const r=await fetch(URL_SCRIPT+"?api=prodotto&pin="+encodeURIComponent(PIN)+"&ean="+ean+"&t="+Date.now(),{signal:ac.signal});const j=await r.json();return j&&j.trovato?j:null}
+  catch(e){return null}finally{clearTimeout(tm)}
+}
+async function codiceLetto(cod){
+  cod=String(cod).replace(/\D/g,"");
+  const noto=(S.codici||[]).find(c=>c[0]===cod);
+  if(noto){if(aperto(noto[1]))toast(`“${noto[1]}” è già in lista`);else{addItem(noto[1],"",noto[2]);toast(`Aggiunto “${noto[1]}”`)}return}
+  let prod=null;
+  if(navigator.onLine&&URL_SCRIPT){toast("Cerco il prodotto…");prod=await cercaProdotto(cod)}
+  mostraScelta(cod,prod);
+}
+let scelta=null;
+function mostraScelta(cod,prod){
+  scelta={cod,prod};
+  $("#sceltaProd").innerHTML=prod?`<div class="prod"><b>${esc(prod.nome)}</b><span>${esc([prod.marca,"codice "+cod].filter(Boolean).join(" · "))}</span></div>`
+    :`<div class="prod"><b>Codice ${esc(cod)}</b><span>${navigator.onLine?"Prodotto non presente negli archivi Open Food Facts / Open Beauty Facts":"Sei offline: non posso cercare il nome del prodotto"}</span></div>`;
+  /* articoli del catalogo più simili al nome del prodotto */
+  let prop=[];
+  if(prod){
+    const parole=new Set(radici([prod.nome,prod.generico,...(prod.categorie||[])].join(" ")).filter(w=>w.length>=3));
+    prop=S.catalogo.map(r=>{const rr=radici(r[2]);return{r,p:rr.length?rr.filter(w=>parole.has(w)).length+(rr.every(w=>parole.has(w))?1:0):0}})
+      .filter(x=>x.p>0).sort((a,b)=>b.p-a.p||a.r[2].length-b.r[2].length).slice(0,8).map(x=>[x.r[2],x.r[0]]);
+  }
+  if(prop.length<4)S.abituali.slice().sort((a,b)=>b.volte-a.volte).forEach(h=>{if(prop.length<8&&!prop.some(x=>x[0]===h.nome))prop.push([h.nome,h.reparto])});
+  $("#sceltaChips").innerHTML=prop.map(([n,c])=>`<button class="ch" type="button" data-n="${esc(n)}" data-c="${esc(c)}">${esc(n)}</button>`).join("")||`<span class="nota">Nessun suggerimento.</span>`;
+  const breve=prod?(prod.generico||prod.nome.replace(new RegExp("^"+(prod.marca||"").replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*","i"),"")):"";
+  $("#sceltaNome").value=breve?maiuscola(breve.trim()).slice(0,60):"";
+  $("#sceltaCat").innerHTML=REP.map(r=>`<option>${esc(r)}</option>`).join("");
+  $("#sceltaCat").value=prop.length&&prod?prop[0][1]:(breve?guess(breve):"Altro");
+  $("#sceltaBox").hidden=false;
+}
+function assegna(nome,cat){
+  const{cod,prod}=scelta;
+  S.codici=(S.codici||[]).filter(c=>c[0]!==cod);S.codici.push([cod,nome,cat]);salva();
+  op("salvaCodice",[cod,nome,cat,prod?prod.nome:""]);
+  $("#sceltaBox").hidden=true;
+  if(aperto(nome))toast(`“${nome}” è già in lista · codice memorizzato`);else{addItem(nome,"",cat);toast(`Aggiunto “${nome}” · codice memorizzato`)}
+}
+$("#sceltaChips").addEventListener("click",e=>{const b=e.target.closest(".ch");if(b)assegna(b.dataset.n,b.dataset.c)});
+$("#sceltaForm").addEventListener("submit",e=>{e.preventDefault();const n=$("#sceltaNome").value.trim().replace(/\s+/g," ");if(!n){$("#sceltaNome").focus();return}assegna(maiuscola(n),$("#sceltaCat").value)});
+$("#sceltaChiudi").addEventListener("click",()=>{$("#sceltaBox").hidden=true});
 
 /* ---------- storico acquisti ---------- */
 const salvaStorico=()=>{if(PIN)DB.scrivi("storico:"+PIN,H)};
@@ -560,6 +745,7 @@ function esci(msg,forza){
   if(Q.length&&!forza&&!(esciArmato>Date.now())){esciArmato=Date.now()+6000;
     toast(`${Q.length} modifiche non ancora inviate: tocca di nuovo Esci per uscire comunque (restano sul telefono e partono quando rientri)`);sincronizza();return}
   esciArmato=0;inVolo=false;ultimoErrore="";
+  if(modoSpesa)impostaModo(false);
   PIN="";NOME="";try{localStorage.removeItem("spesa.pin");localStorage.removeItem("spesa.nome")}catch(e){}
   S={articoli:[],abituali:[],catalogo:[],foglio:""};Q=[];H=[];mostraLogin(msg);
 }
