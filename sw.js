@@ -1,6 +1,6 @@
 /* Service worker: tiene in cache l'app per l'uso offline.
    Quando modifichi index.html, cambia VERSIONE (es. v2) così i telefoni prendono la nuova. */
-const VERSIONE = 'spesa-v3';
+const VERSIONE = 'spesa-v4';
 const FILE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
