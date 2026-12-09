@@ -237,7 +237,7 @@ function sync(){
   if(!navigator.onLine){dot.className="dot err";$("#syncTxt").textContent=n?`Offline · ${n} in attesa`:"Offline";return}
   if(ultimoErrore&&!inVolo){dot.className="dot err";$("#syncTxt").textContent=`Errore${n?` · ${n} in attesa`:""} (tocca)`;return}
   dot.className="dot"+(n||inVolo?"":" ok");
-  $("#syncTxt").textContent=inVolo?"Sincronizzazione…":n?`${n} in attesa`:"Sincronizzato";
+  $("#syncTxt").textContent=inVolo?"Sincronizzazione…":n?`${n} ${n===1?"modifica":"modifiche"} da inviare`:"Sincronizzato";
 }
 
 /* ---------- comunicazione con lo script ---------- */
@@ -246,7 +246,7 @@ async function chiama(ops,corpo,pin){
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);   /* mai più di 30 s in attesa */
   let r,j;
   try{
-    r=(ops||corpo)?await fetch(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(corpo||{pin,ops}),signal:ac.signal})
+    r=(ops||corpo)?await fetch(URL_SCRIPT,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(corpo||{pin,ops}),signal:ac.signal})
                   :await fetch(URL_SCRIPT+"?api=stato&pin="+encodeURIComponent(pin)+"&t="+Date.now(),{signal:ac.signal});
     if(!r.ok)throw new Error("lo script risponde HTTP "+r.status);
     const testo=await r.text();
@@ -262,9 +262,11 @@ function applica(st){
   aggiornaReparti();salva();render();
 }
 /* manda la coda; quando è vuota, prende lo stato del server */
-async function sincronizza(){
+let ancora=false;
+async function sincronizza(soloInvio){
   if(!PIN)return;
-  if(inVolo||!URL_SCRIPT||!navigator.onLine){sync();return}
+  if(inVolo){if(Q.length)ancora=true;return}           /* c'è già un invio: ripeto appena finisce */
+  if(!URL_SCRIPT||!navigator.onLine){sync();return}
   inVolo=true;sync();let errore=false;
   try{
     while(Q.length){
@@ -274,16 +276,17 @@ async function sincronizza(){
       if(st.errori&&st.errori.length)console.warn(st.errori);
       if(!Q.length)applica(st);
     }
-    if(!Q.length&&!toccatoDa(1500)){const st=await chiama();if(!Q.length)applica(st)}
+    if(!soloInvio&&!Q.length&&!toccatoDa(1500)){const st=await chiama();if(!Q.length)applica(st)}
     ultimoErrore="";
   }catch(e){console.warn(e);errore=true;ultimoErrore=e.message||String(e);
     if(e.codice==="nopin"){inVolo=false;esci("Il tuo PIN non è più valido: entra di nuovo.",true);return}
     if(e.codice==="bloccato")toast(e.message)}
   inVolo=false;sync();
-  if(Q.length&&navigator.onLine)setTimeout(sincronizza,errore?15000:1000); /* riprova / modifiche arrivate nel frattempo */
+  if(ancora&&!errore){ancora=false;if(Q.length)sincronizza(true)}else ancora=false;
 }
 let ultimoTocco=0;const toccatoDa=ms=>Date.now()-ultimoTocco<ms;
-function op(fn,...args){Q.push({fn,args});ultimoTocco=Date.now();salva();sync();setTimeout(sincronizza,300)}
+/* ogni modifica va subito nella coda sul telefono; parte verso il foglio all'uscita dall'app (o toccando lo stato) */
+function op(fn,...args){Q.push({fn,args});ultimoTocco=Date.now();salva();sync()}
 
 /* ---------- reparti e catalogo ---------- */
 function aggiornaReparti(){const r=[];for(const[c]of S.catalogo)if(!r.includes(c))r.push(c);if(!r.includes("Altro"))r.push("Altro");REP=r}
@@ -451,10 +454,15 @@ $("#list").addEventListener("click",e=>{
 $("#refresh").addEventListener("click",()=>{if(ultimoErrore&&!inVolo)toast("Sincronizzazione non riuscita: "+ultimoErrore);sincronizza()});
 
 /* ---------- avvio ---------- */
-window.addEventListener("online",sincronizza);
+/* Sincronizzazione solo in momenti precisi:
+   - entrata nell'app (apertura o ritorno da un'altra app): invia le modifiche e riceve le novità
+   - uscita dall'app (home, altra app, schermo spento): invia le modifiche in coda
+   - tocco sullo stato accanto al nome: sincronizzazione completa
+   - ritorno della rete, solo se ci sono modifiche in coda */
+window.addEventListener("online",()=>{if(Q.length)sincronizza(true)});
 window.addEventListener("offline",sync);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)sincronizza()});
-setInterval(()=>{if(!document.hidden)sincronizza()},30000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(Q.length)sincronizza(true)}else sincronizza()});
+window.addEventListener("pagehide",()=>{if(Q.length)sincronizza(true)});
 
 /* ---------- storico acquisti ---------- */
 const salvaStorico=()=>{if(PIN)DB.scrivi("storico:"+PIN,H)};
