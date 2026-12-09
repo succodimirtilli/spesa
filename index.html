@@ -455,8 +455,6 @@ window.addEventListener("online",sincronizza);
 window.addEventListener("offline",sync);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sincronizza()});
 setInterval(()=>{if(!document.hidden)sincronizza()},30000);
-let t0="lista";try{t0=localStorage.getItem("spesa.tab")||"lista"}catch(e){}
-scheda(t0);
 
 /* ---------- storico acquisti ---------- */
 const salvaStorico=()=>{if(PIN)DB.scrivi("storico:"+PIN,H)};
@@ -559,6 +557,9 @@ function esci(msg,forza){
 }
 $("#esci").addEventListener("click",()=>esci());
 
+/* scheda iniziale: solo ora che tutte le funzioni sono pronte */
+let t0="lista";try{t0=localStorage.getItem("spesa.tab")||"lista"}catch(e){}
+scheda(t0);
 (async()=>{
   await DB.apri();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
