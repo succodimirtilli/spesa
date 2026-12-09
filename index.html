@@ -534,7 +534,7 @@ $("#login").addEventListener("submit",async e=>{e.preventDefault();
   try{
     const st=nuovo?await chiama(null,{crea:true,pin,nome:$("#lNome").value.trim()}):await chiama(null,null,pin);
     await entra(pin,st);
-  }catch(x){err.textContent=x.codice?x.message:"Connessione non riuscita, riprova."}
+  }catch(x){err.textContent=x.codice?x.message:"Connessione non riuscita: "+(x.message==="Failed to fetch"?"lo script non è raggiungibile (URL in config.js sbagliato, o accesso non impostato su «Chiunque»)":x.message)}
   $("#lBtn").disabled=false;
 });
 async function entra(pin,st){
