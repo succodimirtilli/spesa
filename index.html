@@ -140,9 +140,9 @@ body.spesa .rep h2{font-size:23px}
 .modale .riga{display:flex;gap:8px;margin-top:10px}
 .modale input,.modale select{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
 .modale .chiudi{width:100%;margin-top:12px;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600}
-.video{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:14px;overflow:hidden}
+.video{position:relative;width:min(100%,62vh);margin:0 auto;aspect-ratio:1/1;background:#000;border-radius:14px;overflow:hidden}
 .video video{width:100%;height:100%;object-fit:cover}
-.video i{position:absolute;left:10%;right:10%;top:42%;height:16%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.video i{position:absolute;inset:9%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 .nota{color:var(--mute);font-size:14px;margin:8px 0 0}
 .prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 4px}
 .prod b{display:block;font-size:17px}.prod span{color:var(--mute);font-size:13px}
@@ -221,7 +221,7 @@ body.spesa .rep h2{font-size:23px}
 <div class="modale" id="scanBox" hidden><div>
   <h2>Inquadra il codice a barre</h2>
   <div class="video" id="scanVideo"><video id="video" playsinline muted></video><i></i></div>
-  <p class="nota" id="scanNota">Tieni il codice dentro il riquadro, ben illuminato.</p>
+  <p class="nota" id="scanNota">Inquadra il codice dentro il quadrato, ben illuminato.</p>
   <form class="riga" id="scanMan" autocomplete="off"><input id="scanNum" inputmode="numeric" pattern="[0-9]*" placeholder="…oppure scrivi le cifre" maxlength="14"><button class="btn" type="submit">OK</button></form>
   <button class="chiudi" id="scanChiudi" type="button">Chiudi</button>
 </div></div>
@@ -590,7 +590,7 @@ let flusso=null,giroScan=null,lettore=null;
 function notaScan(t){$("#scanNota").textContent=t}
 async function apriScanner(){
   $("#scanBox").hidden=false;$("#scanNum").value="";$("#scanVideo").hidden=false;
-  notaScan("Tieni il codice dentro il riquadro, ben illuminato.");
+  notaScan("Inquadra il codice dentro il quadrato, ben illuminato: va bene anche se è piccolo o storto.");
   const senza=msg=>{$("#scanVideo").hidden=true;notaScan(msg);$("#scanNum").focus()};
   if(!("BarcodeDetector"in window))return senza("Su questo browser la lettura con la fotocamera non è disponibile: scrivi le cifre sotto il codice a barre.");
   try{lettore=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]})}catch(e){return senza("Lettura codici non disponibile: scrivi le cifre.")}
