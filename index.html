@@ -42,10 +42,10 @@ button{cursor:pointer}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px;vertical-align:middle}
 .dot.ok{background:var(--green)}.dot.err{background:var(--red)}
 /* schede */
-.tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--bg);padding:6px 0 10px}
-.tabs button{height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600;font-size:15px;padding:0 4px}
+.tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:var(--bg);padding:6px 0 10px}
+.tabs button{height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600;font-size:14px;padding:0 2px;white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--green);color:var(--onGreen);border-color:var(--green)}
-.tabs .n{display:inline-block;min-width:24px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--red);color:#fff;font-size:13px;line-height:22px}
+.tabs .n{display:inline-block;min-width:22px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--red);color:#fff;font-size:13px;line-height:22px}
 [hidden]{display:none!important}
 /* form */
 form.add{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
@@ -147,6 +147,50 @@ body.spesa .rep h2{font-size:23px}
 .nota{color:var(--mute);font-size:14px;margin:8px 0 0}
 .prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 4px}
 .prod b{display:block;font-size:17px}.prod span{color:var(--mute);font-size:13px}
+/* --- occasioni --- */
+.filtri{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+.filtri button{min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;font-size:14px}
+.filtri button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nm .tag{display:block;font-size:12.5px;color:#a8740a;font-weight:600;line-height:1.3;margin-top:1px}
+@media (prefers-color-scheme:dark){.nm .tag{color:#e7b54a}}
+body.spesa .nm .tag{font-size:15px}
+.nuovaOcc{width:100%;min-height:52px;border:2px dashed var(--green);background:none;color:var(--green);border-radius:14px;font-weight:600;font-size:16px;margin:2px 0 12px}
+.occ{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.occ .e{font-size:30px;line-height:1}.occ b{font:700 19px Fraunces,Georgia,serif;display:block;line-height:1.2}.occ small{font-size:13px;color:var(--mute)}
+.occ .pb{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.occ .pb i{display:block;height:100%;background:var(--green)}
+.occ .pc{font:600 14px Inter,sans-serif;color:var(--green)}
+.occ.arch{opacity:.6}
+.indietro{border:0;background:none;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0}
+.otit{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 0 8px}
+.otit h2{font-size:26px;line-height:1.15}.otit span{font-size:14px;color:var(--mute);white-space:nowrap}
+.oazioni{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.oazioni button{min-height:42px;border:1px solid var(--green);background:var(--card);color:var(--green);border-radius:12px;padding:0 12px;font-weight:600;font-size:14px}
+.oazioni button.rosso{border-color:var(--red);color:var(--red)}
+.oazioni button[aria-pressed=true]{background:var(--green);color:var(--onGreen)}
+.port{margin-top:14px}
+.port h3{font:700 19px Fraunces,Georgia,serif;margin:0;color:var(--green);display:flex;justify-content:space-between;align-items:baseline}
+.port h3 span{font:500 12.5px Inter,sans-serif;color:var(--mute)}
+.piatto{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px}
+.piatto.ok{border-color:var(--green);background:var(--soft)}
+.piatto .pn{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:16px}
+.piatto .pn em{font-style:normal;font-size:12.5px;color:var(--mute);font-weight:500;white-space:nowrap}
+.piatto.ok .pn em{color:var(--green);font-weight:700}
+.piatto .pn button{border:0;background:none;color:var(--red);font-size:22px;width:36px;height:32px}
+.voci{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.vc{min-height:36px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 12px;font-size:14px}
+.vc.preso{background:var(--green);color:var(--onGreen);border-color:var(--green)}
+.vc.manca{border-style:dashed;color:var(--mute)}
+.vc.add{border-style:dashed;color:var(--green);font-weight:600;border-color:var(--green)}
+.mod .vc:not(.add){border-color:var(--red);color:var(--red);background:var(--card)}
+.mod .vc:not(.add)::before{content:"× "}
+.piu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px;font-size:14px;color:var(--mute)}
+.piu button{min-height:38px;border:1px dashed var(--green);background:none;color:var(--green);border-radius:999px;padding:0 12px;font-weight:600;font-size:14px}
+.nuovoPiatto{display:flex;gap:8px;margin-top:6px}
+.nuovoPiatto input{flex:1;min-width:0;height:46px;border:1px solid var(--green);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.icone{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.icone button{width:46px;height:46px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:24px}
+.icone button[aria-pressed=true]{border:2px solid var(--green);background:var(--soft)}
+.legenda{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 .foot{margin-top:28px;font-size:13px;color:var(--mute);text-align:center}
 .foot a{color:var(--green)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:20;max-width:92vw;width:max-content;min-width:min(340px,92vw);justify-content:space-between}
@@ -181,11 +225,13 @@ body.spesa .rep h2{font-size:23px}
     <button role="tab" id="tabLista" aria-selected="true">Lista<span class="n" id="nOpen" hidden></span></button>
     <button role="tab" id="tabAgg" aria-selected="false">Aggiungi</button>
     <button role="tab" id="tabSto" aria-selected="false">Storico</button>
+    <button role="tab" id="tabOcc" aria-selected="false">Occasioni</button>
   </nav>
 
   <!-- ===== LISTA ===== -->
   <section id="vLista">
     <button class="mspesa" id="modoSpesa" type="button">🛒 Modalità spesa: schermo sempre acceso e scritte grandi</button>
+    <div class="filtri" id="filtri" hidden></div>
     <main id="list"></main>
   </section>
 
@@ -202,6 +248,12 @@ body.spesa .rep h2{font-size:23px}
   </section>
 
   <!-- ===== STORICO ===== -->
+  <!-- ===== OCCASIONI ===== -->
+  <section id="vOcc" hidden>
+    <div id="occLista"></div>
+    <div id="occDett" hidden></div>
+  </section>
+
   <section id="vSto" hidden>
     <div class="mese"><button id="mPrev" aria-label="Mese precedente">‹</button><b id="mTit"></b><button id="mNext" aria-label="Mese successivo">›</button></div>
     <div class="kpi" id="kpi"></div>
@@ -217,6 +269,27 @@ body.spesa .rep h2{font-size:23px}
   <div class="foot" id="foot"></div>
   </div>
 </div>
+
+<!-- nuova / modifica occasione -->
+<div class="modale" id="occBox" hidden><div>
+  <h2 id="occBoxTit">Nuova occasione</h2>
+  <form id="occForm" autocomplete="off">
+    <div class="riga"><input id="occNome" placeholder="Nome, es. Cena di Natale" maxlength="60" required></div>
+    <div class="riga"><input id="occData" type="date" aria-label="Data"></div>
+    <div class="icone" id="occIcone"></div>
+    <button class="btn" type="submit" style="width:100%;margin-top:14px;height:50px">Salva</button>
+  </form>
+  <button class="chiudi" id="occChiudi" type="button">Annulla</button>
+</div></div>
+
+<!-- scelta degli articoli per un piatto -->
+<div class="modale" id="pickBox" hidden><div>
+  <h2 id="pickTit">Articoli</h2>
+  <form class="riga" id="pickForm" autocomplete="off"><input id="pickCerca" type="search" placeholder="🔍 Cerca o scrivi un articolo"><button class="btn" type="submit">+</button></form>
+  <p class="nota" id="pickNota">Tocca gli articoli che servono per questo piatto: vanno anche nella lista della spesa.</p>
+  <div class="chips" id="pickChips" style="margin-top:8px"></div>
+  <button class="chiudi" id="pickChiudi" type="button">Fatto</button>
+</div></div>
 
 <!-- scanner codice a barre -->
 <div class="modale" id="scanBox" hidden><div>
@@ -264,7 +337,7 @@ setTimeout(()=>{
 /* L'URL dello script sta nel file config.js: index.html non va più modificato. */
 const URL_SCRIPT = (typeof window.URL_SCRIPT === "string" ? window.URL_SCRIPT : "").trim();
 {
-const ICONE={"Frutta":"🍎","Verdura":"🥦","Carne":"🥩","Pesce":"🐟","Salumi e formaggi":"🧀","Latte, uova e frigo":"🥛","Pane e colazione":"🥖","Pasta, riso e dispensa":"🍝","Surgelati":"🧊","Bevande":"💧","Casa e pulizia":"🧽","Igiene personale":"🧴","Altro":"🛒",
+const ICONE={"Frutta":"🍎","Verdura":"🥦","Carne":"🥩","Pesce":"🐟","Salumi e formaggi":"🧀","Latte, uova e frigo":"🥛","Pane e colazione":"🥖","Pasta, riso e dispensa":"🍝","Surgelati":"🧊","Bevande":"💧","Casa e pulizia":"🧽","Igiene personale":"🧴","Profumeria":"💄","Altro":"🛒",
   /* Farmacia: casetta con croce verde */
   "Farmacia":'<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 14v13h18V14" fill="#fff" stroke="#5f6d62" stroke-width="2.4" stroke-linejoin="round"/><path d="M3.5 15.5 16 4.5l12.5 11" fill="none" stroke="#5f6d62" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 13.5h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#22a046"/></svg>'};
 const ico=c=>ICONE[c]||"🛒";   /* valori fissi del programma, non dati dal foglio */
@@ -274,7 +347,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const chiave=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
 const vibra=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 
-let S={articoli:[],abituali:[],catalogo:[],foglio:""};  /* stato locale */
+let S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:""};  /* stato locale */
 let Q=[];                                                 /* coda delle modifiche da mandare */
 let gestione=false,path=[],REP=["Altro"],inVolo=false;
 let H=[],meseSel=null,PIN="",NOME="";  /* H = acquisti [id, ms, articolo, quantità, reparto] */
@@ -323,7 +396,8 @@ async function chiama(ops,corpo,pin){
   return j;
 }
 function applica(st){
-  S={articoli:st.articoli||[],abituali:st.abituali||[],catalogo:(st.catalogo&&st.catalogo.length)?st.catalogo:S.catalogo,codici:st.codici||S.codici||[],foglio:st.foglio||S.foglio};
+  S={articoli:st.articoli||[],abituali:st.abituali||[],catalogo:(st.catalogo&&st.catalogo.length)?st.catalogo:S.catalogo,codici:st.codici||S.codici||[],
+     occasioni:st.occasioni||S.occasioni||[],piatti:st.piatti||S.piatti||[],foglio:st.foglio||S.foglio};
   if(st.utente&&st.utente!==NOME){NOME=st.utente;try{localStorage.setItem("spesa.nome",NOME)}catch(e){}}
   aggiornaReparti();salva();render();
 }
@@ -376,6 +450,7 @@ function render(){
   renderCatalogo();
   const nb=$("#nuovoNome");if(nb&&val){nb.value=val}if(nb&&foc)nb.focus();
   if(!$("#vSto").hidden)renderStorico();
+  if(!$("#vOcc").hidden&&!document.querySelector("#occDett .nuovoPiatto input:focus"))renderOcc();
 }
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
@@ -385,10 +460,11 @@ function renderTesta(){
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
 }
 function renderLista(){
-  const A=S.articoli.filter(a=>!a.preso);
-  $("#list").innerHTML=!A.length?`<div class="empty">Lista vuota. Vai su «Aggiungi».</div>`:
+  renderFiltri();
+  const A=S.articoli.filter(a=>!a.preso&&passaFiltro(a));
+  $("#list").innerHTML=!A.length?`<div class="empty">${filtro!=="tutto"?"Niente da comprare con questo filtro.":"Lista vuota. Vai su «Aggiungi»."}</div>`:
     REP.map((r,i)=>{const g=A.filter(a=>repIdx(a.reparto)===i).sort((x,y)=>x.nome.localeCompare(y.nome,"it"));if(!g.length)return"";
-      return`<section class="rep"><h2><span style="font:inherit;color:inherit">${ico(r)} ${esc(r)}</span><span>${g.length}</span></h2><ul>${g.map(a=>`<li class="it" data-id="${esc(a.id)}"><div class="nm" data-a="ed">${esc(a.nome)}${a.qta?`<small>${esc(a.qta)}</small>`:""}</div><button class="acq" data-a="ok" aria-label="Acquistato ${esc(a.nome)}" title="Acquistato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="del" data-a="del" aria-label="Elimina ${esc(a.nome)}" title="Elimina dalla lista">×</button></li>`).join("")}</ul></section>`}).join("");
+      return`<section class="rep"><h2><span style="font:inherit;color:inherit">${ico(r)} ${esc(r)}</span><span>${g.length}</span></h2><ul>${g.map(a=>`<li class="it" data-id="${esc(a.id)}"><div class="nm" data-a="ed">${esc(a.nome)}${a.qta?`<small>${esc(a.qta)}</small>`:""}${etichetta(a)}</div><button class="acq" data-a="ok" aria-label="Acquistato ${esc(a.nome)}" title="Acquistato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="del" data-a="del" aria-label="Elimina ${esc(a.nome)}" title="Elimina dalla lista">×</button></li>`).join("")}</ul></section>`}).join("");
 }
 let scrivo="";  /* "tip" | "art": casella per un nuovo elemento aperta */
 const boxNuovo=ph=>`<form class="nuovoBox" id="nuovoBox" autocomplete="off"><input id="nuovoNome" placeholder="${esc(ph)}" maxlength="60"><button class="btn" type="submit">Salva</button></form>`;
@@ -427,11 +503,11 @@ function renderCatalogo(){
 }
 
 /* ---------- azioni (subito in locale, poi in coda verso il foglio) ---------- */
-function addItem(nome,qta,reparto){
+function addItem(nome,qta,reparto,etichette){
   nome=String(nome||"").trim();if(!nome)return;
   if(aperto(nome)){toast(`“${nome}” è già in lista`);return}
   if(!REP.includes(reparto)||reparto==="Altro")reparto=guess(nome);
-  const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome,qta:qta||"",reparto,preso:false,ts:Date.now()};
+  const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome,qta:qta||"",reparto,preso:false,ts:Date.now(),etichette:etichette||[]};
   S.articoli.push(o);
   const k=chiave(nome),h=S.abituali.find(x=>x.k===k);
   if(h){h.volte++;h.reparto=reparto}else S.abituali.push({k,nome,reparto,prezzo:0,volte:1});
@@ -444,9 +520,13 @@ function togli(a,msg){
 /* × nella Lista: comprato -> esce dalla lista e va nello storico */
 function compra(a){
   const ts=Date.now();
-  S.articoli=S.articoli.filter(x=>x!==a);H.push([a.id,ts,a.nome,a.qta||"",a.reparto]);salvaStorico();render();
+  S.articoli=S.articoli.filter(x=>x!==a);H.push([a.id,ts,a.nome,a.qta||"",a.reparto]);salvaStorico();
   op("compra",a.id,ts);
-  toast(`Acquistato “${a.nome}”`,()=>{H=H.filter(x=>x[0]!==a.id);salvaStorico();S.articoli.push(a);render();op("annullaCompra",a.id);op("ripristina",[a])});
+  const segnati=segnaVoci(a,true);                     /* nei piatti delle occasioni diventa «preso» */
+  render();
+  toast(`Acquistato “${a.nome}”`,()=>{H=H.filter(x=>x[0]!==a.id);salvaStorico();S.articoli.push(a);
+    segnati.forEach(p=>{const v=p.voci.find(v=>chiave(v.n)===chiave(a.nome));if(v){v.p=false;op("salvaPiatto",p)}});
+    render();op("annullaCompra",a.id);op("ripristina",[a])});
 }
 function suChip(e){
   const b=e.target.closest(".ch");if(!b)return;
@@ -491,15 +571,17 @@ $("#catBody").addEventListener("submit",e=>{
 
 /* schede */
 function scheda(t){
-  const v={lista:"vLista",agg:"vAgg",sto:"vSto"},b={lista:"tabLista",agg:"tabAgg",sto:"tabSto"};
+  const v={lista:"vLista",agg:"vAgg",sto:"vSto",occ:"vOcc"},b={lista:"tabLista",agg:"tabAgg",sto:"tabSto",occ:"tabOcc"};
   if(!v[t])t="lista";
   for(const k in v){$("#"+v[k]).hidden=k!==t;$("#"+b[k]).setAttribute("aria-selected",k===t)}
   try{localStorage.setItem("spesa.tab",t)}catch(e){}window.scrollTo(0,0);
   if(t==="sto"){renderStorico();caricaStorico()}
+  if(t==="occ")renderOcc();
 }
 $("#tabLista").addEventListener("click",()=>scheda("lista"));
 $("#tabAgg").addEventListener("click",()=>scheda("agg"));
 $("#tabSto").addEventListener("click",()=>scheda("sto"));
+$("#tabOcc").addEventListener("click",()=>{if(!$("#vOcc").hidden){occSel=null;occMod=false}scheda("occ")});   /* secondo tocco: torna all'elenco */
 
 /* toast con annulla */
 let undo=null,tT;
@@ -667,6 +749,223 @@ $("#sceltaChips").addEventListener("click",e=>{const b=e.target.closest(".ch");i
 $("#sceltaForm").addEventListener("submit",e=>{e.preventDefault();const n=$("#sceltaNome").value.trim().replace(/\s+/g," ");if(!n){$("#sceltaNome").focus();return}assegna(maiuscola(n),$("#sceltaCat").value)});
 $("#sceltaChiudi").addEventListener("click",()=>{$("#sceltaBox").hidden=true});
 
+/* ---------- occasioni: pranzi, cene, feste ---------- */
+const PORTATE=["Antipasti","Primi","Secondi","Contorni","Dolci","Bevande","Altro"];
+const ICONE_OCC=["🎄","🥂","🎂","🍽️","🐣","🎉","🍖","🐟","🍝","🥗","❤️","🎃"];
+let occSel=null,occMod=false,filtro="tutto",nuovoPiattoIn="",occInModifica=null,iconaScelta="🍽️",pickPiatto=null,occConfermaDel=null;
+const nuovoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const occDi=id=>S.occasioni.find(o=>o.id===id);
+const piattoDi=id=>S.piatti.find(p=>p.id===id);
+const piattiOcc=oid=>S.piatti.filter(p=>p.occ===oid);
+function dataTxt(d){if(!d)return"senza data";const[y,m,g]=String(d).split("-").map(Number);if(!y||!m||!g)return String(d);
+  return giornoTxt(new Date(y,m-1,g).getTime())+(y!==new Date().getFullYear()?" "+y:"")}
+function avanz(oid){let t=0,k=0;for(const p of piattiOcc(oid))for(const v of p.voci){t++;if(v.p)k++}return[k,t]}
+function statoInPiatto(p,v){return v.p?"preso":aperto(v.n)?"inlista":"manca"}
+
+/* etichetta sotto l'articolo nella Lista: «🎄 Cena di Natale · Lasagne, Insalata russa» */
+function etichetta(a){
+  const per={};
+  for(const pid of a.etichette||[]){const p=piattoDi(pid);if(!p)continue;const o=occDi(p.occ);if(!o||o.arch)continue;(per[o.id]=per[o.id]||{o,n:[]}).n.push(p.nome)}
+  const t=Object.values(per).map(x=>`${x.o.icona} ${x.o.nome} · ${x.n.join(", ")}`).join("  ·  ");
+  return t?`<span class="tag">${esc(t)}</span>`:"";
+}
+/* filtro della Lista */
+const occDelle=a=>(a.etichette||[]).map(piattoDi).filter(Boolean).map(p=>occDi(p.occ)).filter(o=>o&&!o.arch);
+function passaFiltro(a){if(filtro==="tutto")return true;const oc=occDelle(a);return filtro==="normale"?!oc.length:oc.some(o=>o.id===filtro)}
+function renderFiltri(){
+  const ids=new Set();S.articoli.filter(a=>!a.preso).forEach(a=>occDelle(a).forEach(o=>ids.add(o.id)));
+  const L=S.occasioni.filter(o=>ids.has(o.id));
+  if(!L.length){filtro="tutto";$("#filtri").hidden=true;$("#filtri").innerHTML="";return}
+  if(filtro!=="tutto"&&filtro!=="normale"&&!ids.has(filtro))filtro="tutto";
+  $("#filtri").hidden=false;
+  $("#filtri").innerHTML=[["tutto","Tutto"],["normale","Spesa normale"],...L.map(o=>[o.id,o.icona+" "+o.nome])]
+    .map(([k,t])=>`<button type="button" data-f="${esc(k)}" aria-pressed="${filtro===k}">${esc(t)}</button>`).join("");
+}
+$("#filtri").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filtro=b.dataset.f;renderLista()}});
+
+/* collegamento piatto <-> lista della spesa */
+function collega(p,nome,cat){
+  const a=aperto(nome);
+  if(a){if(!(a.etichette||[]).includes(p.id)){a.etichette=[...(a.etichette||[]),p.id];op("aggiorna",a.id,{etichette:a.etichette});render()}return a}
+  return addItem(nome,"",cat,[p.id]);
+}
+function scollega(p,nome){            /* toglie l'etichetta; se l'articolo era in lista solo per questo piatto, esce dalla lista */
+  const a=aperto(nome);if(!a||!(a.etichette||[]).includes(p.id))return false;
+  a.etichette=a.etichette.filter(x=>x!==p.id);
+  if(!a.etichette.length){S.articoli=S.articoli.filter(x=>x!==a);op("elimina",a.id);return true}
+  op("aggiorna",a.id,{etichette:a.etichette});return false;
+}
+function segnaVoci(a,val){            /* ✓ Acquistato nella Lista -> l'articolo risulta preso nei suoi piatti */
+  const cambiati=[];
+  for(const pid of a.etichette||[]){const p=piattoDi(pid);if(!p)continue;const v=p.voci.find(v=>chiave(v.n)===chiave(a.nome));
+    if(v&&v.p!==val){v.p=val;op("salvaPiatto",p);cambiati.push(p)}}
+  return cambiati;
+}
+function mettiInLista(o){
+  let n=0;
+  for(const p of piattiOcc(o.id))for(const v of p.voci)if(!v.p){const a=aperto(v.n);if(!a||!(a.etichette||[]).includes(p.id)){collega(p,v.n,v.c);n++}}
+  toast(n?`Messi in lista ${n} articol${n===1?"o":"i"} per «${o.nome}»`:"Tutto ciò che manca è già in lista");render();
+}
+
+/* ---------- render: elenco e dettaglio ---------- */
+function renderOcc(){
+  const o=occSel&&occDi(occSel);
+  $("#occLista").hidden=!!o;$("#occDett").hidden=!o;
+  if(o)renderDettaglio(o);else{occSel=null;renderElenco()}
+}
+function schedaOcc(o){
+  const pi=piattiOcc(o.id),[k,t]=avanz(o.id),pc=t?Math.round(k/t*100):0,np=new Set(pi.map(p=>p.portata)).size;
+  return`<button class="occ${o.arch?" arch":""}" type="button" data-o="${esc(o.id)}"><span class="e">${esc(o.icona)}</span><span><b>${esc(o.nome)}</b>
+    <small>${esc(dataTxt(o.data))} · ${np} portat${np===1?"a":"e"} · ${pi.length} piatt${pi.length===1?"o":"i"}${o.arch?" · conclusa":""}</small>
+    ${o.arch?"":`<span class="pb" style="display:block"><i style="width:${pc}%"></i></span>`}</span><span class="pc">${t&&!o.arch?pc+"%":""}</span></button>`;
+}
+function renderElenco(){
+  const att=S.occasioni.filter(o=>!o.arch).sort((a,b)=>(a.data||"9999").localeCompare(b.data||"9999"));
+  const arc=S.occasioni.filter(o=>o.arch).sort((a,b)=>(b.data||"").localeCompare(a.data||""));
+  $("#occLista").innerHTML=`<button class="nuovaOcc" id="occNuova" type="button">+ Nuova occasione</button>`+
+    (att.length?`<div class="sez">In programma</div>`+att.map(schedaOcc).join(""):`<div class="empty">Nessuna occasione in programma.<br>Crea un pranzo, una cena o una festa: lo dividi in portate e piatti, e gli articoli finiscono nella lista della spesa.</div>`)+
+    (arc.length?`<div class="sez">Concluse · si possono duplicare</div>`+arc.map(schedaOcc).join(""):"");
+}
+const formPiatto=port=>`<form class="nuovoPiatto" data-port="${esc(port)}" autocomplete="off"><input placeholder="Piatto in ${esc(port)}, es. Lasagne" maxlength="60"><button class="btn" type="submit">Aggiungi</button></form>`;
+function renderDettaglio(o){
+  const pi=piattiOcc(o.id);
+  const manca=pi.reduce((n,p)=>n+p.voci.filter(v=>!v.p&&!((aperto(v.n)||{}).etichette||[]).includes(p.id)).length,0);
+  let h=`<button class="indietro" id="occIndietro" type="button">‹ Occasioni</button>
+    <div class="otit"><h2>${esc(o.icona)} ${esc(o.nome)}</h2><span>${esc(dataTxt(o.data))}${o.arch?" · conclusa":""}</span></div>
+    <div class="oazioni">${manca&&!occMod?`<button id="occInLista" type="button">🛒 Metti in lista ciò che manca (${manca})</button>`:""}
+      <button id="occModBtn" type="button" aria-pressed="${occMod}">${occMod?"Fatto":"Modifica"}</button></div>`;
+  if(occMod)h+=`<div class="oazioni"><button id="occEdit" type="button">✎ Nome, data, icona</button><button id="occDup" type="button">⧉ Duplica</button>
+      <button id="occArch" type="button">${o.arch?"↺ Riapri":"✓ Concludi"}</button>
+      <button class="rosso" id="occDel" type="button">${occConfermaDel===o.id?"Tocca di nuovo per eliminare":"🗑 Elimina occasione"}</button></div>
+      <p class="legenda">Tocca un articolo per toglierlo dal piatto, × per eliminare il piatto.</p>`;
+  else if(pi.some(p=>p.voci.length))h+=`<p class="legenda">Verde: acquistato · bianco: in lista · tratteggiato: non in lista (toccalo per rimetterlo)</p>`;
+  const usate=PORTATE.filter(x=>pi.some(p=>p.portata===x)).concat([...new Set(pi.map(p=>p.portata))].filter(x=>!PORTATE.includes(x)));
+  for(const port of usate){
+    const pp=pi.filter(p=>p.portata===port);
+    h+=`<div class="port"><h3>${esc(port)}<span>${pp.length} piatt${pp.length===1?"o":"i"}</span></h3>`+pp.map(p=>{
+      const n=p.voci.length,k=p.voci.filter(v=>v.p).length,ok=n&&k===n;
+      return`<div class="piatto${ok?" ok":""}" data-p="${esc(p.id)}"><div class="pn"><span>${esc(p.nome)}</span>${occMod?`<button type="button" data-delp="${esc(p.id)}" aria-label="Elimina il piatto ${esc(p.nome)}">×</button>`:`<em>${n?(ok?"✓ tutto preso":k+"/"+n):"nessun articolo"}</em>`}</div>
+        <div class="voci${occMod?" mod":""}">${p.voci.map((v,i)=>`<button type="button" class="vc ${statoInPiatto(p,v)}" data-v="${i}">${esc(v.n)}</button>`).join("")}${occMod?"":`<button type="button" class="vc add" data-add="${esc(p.id)}">+ articolo</button>`}</div></div>`}).join("")+
+      (nuovoPiattoIn===port?formPiatto(port):"")+`</div>`;
+  }
+  if(nuovoPiattoIn&&!usate.includes(nuovoPiattoIn))h+=`<div class="port"><h3>${esc(nuovoPiattoIn)}</h3>${formPiatto(nuovoPiattoIn)}</div>`;
+  if(!occMod)h+=`<div class="piu">${pi.length?"Aggiungi un piatto in:":"Aggiungi il primo piatto in:"} ${PORTATE.map(x=>`<button type="button" data-np="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+  $("#occDett").innerHTML=h;
+}
+
+/* ---------- azioni sulle occasioni ---------- */
+$("#occLista").addEventListener("click",e=>{
+  if(e.target.closest("#occNuova"))return apriOccBox(null);
+  const b=e.target.closest("[data-o]");if(b){occSel=b.dataset.o;occMod=false;nuovoPiattoIn="";renderOcc();window.scrollTo(0,0)}
+});
+$("#occDett").addEventListener("click",e=>{
+  const o=occDi(occSel);if(!o)return;const t=e.target;
+  if(t.closest("#occIndietro")){occSel=null;occMod=false;nuovoPiattoIn="";renderOcc();return}
+  if(t.closest("#occInLista"))return mettiInLista(o);
+  if(t.closest("#occModBtn")){occMod=!occMod;occConfermaDel=null;nuovoPiattoIn="";renderOcc();return}
+  if(t.closest("#occEdit"))return apriOccBox(o);
+  if(t.closest("#occDup"))return duplica(o);
+  if(t.closest("#occArch")){o.arch=!o.arch;op("salvaOccasione",o);toast(o.arch?`«${o.nome}» conclusa: sparisce dai filtri della Lista`:`«${o.nome}» riaperta`);render();return}
+  if(t.closest("#occDel")){
+    if(occConfermaDel!==o.id){occConfermaDel=o.id;renderOcc();setTimeout(()=>{if(occConfermaDel===o.id){occConfermaDel=null;renderOcc()}},4000);return}
+    return eliminaOcc(o);
+  }
+  const np=t.closest("[data-np]");
+  if(np){nuovoPiattoIn=np.dataset.np;renderOcc();const i=$("#occDett .nuovoPiatto input");if(i){i.focus();i.scrollIntoView({block:"center"})}return}
+  const dp=t.closest("[data-delp]");if(dp)return eliminaPiatto(piattoDi(dp.dataset.delp));
+  const ad=t.closest("[data-add]");if(ad)return apriPick(piattoDi(ad.dataset.add));
+  const vc=t.closest(".vc[data-v]");
+  if(vc){const p=piattoDi(vc.closest("[data-p]").dataset.p),i=+vc.dataset.v,v=p&&p.voci[i];if(!v)return;
+    if(occMod)return eliminaVoce(p,i);
+    const st=statoInPiatto(p,v);
+    if(st==="manca"){collega(p,v.n,v.c);toast(`«${v.n}» rimesso in lista`)}
+    else if(st==="inlista"){const a=aperto(v.n);if(!(a.etichette||[]).includes(p.id))collega(p,v.n,v.c);toast(`«${v.n}» è già nella lista`)}
+    else toast(`«${v.n}» già acquistato`);
+    renderOcc();
+  }
+});
+$("#occDett").addEventListener("submit",e=>{
+  const f=e.target.closest(".nuovoPiatto");if(!f)return;e.preventDefault();
+  const o=occDi(occSel),nome=maiuscola(f.querySelector("input").value.trim().replace(/\s+/g," "));
+  if(!o||!nome){nuovoPiattoIn="";renderOcc();return}
+  const p={id:nuovoId(),occ:o.id,portata:f.dataset.port,nome,voci:[]};
+  S.piatti.push(p);op("salvaPiatto",p);nuovoPiattoIn="";renderOcc();
+  apriPick(p);                                                    /* subito la scelta degli articoli */
+});
+function eliminaVoce(p,i,silenzio){
+  const v=p.voci[i];if(!v)return;
+  p.voci.splice(i,1);op("salvaPiatto",p);const fuori=scollega(p,v.n);render();
+  if(silenzio)return;
+  toast(`Tolto «${v.n}» da «${p.nome}»`+(fuori?" e dalla lista":""),()=>{p.voci.splice(i,0,v);op("salvaPiatto",p);if(!v.p)collega(p,v.n,v.c);render()});
+}
+function eliminaPiatto(p){
+  if(!p)return;
+  const fuori=p.voci.map(v=>scollega(p,v.n));
+  S.piatti=S.piatti.filter(x=>x!==p);op("eliminaPiatto",p.id);render();
+  toast(`Eliminato «${p.nome}»`,()=>{S.piatti.push(p);op("salvaPiatto",p);p.voci.forEach((v,i)=>{if(!v.p&&fuori[i])collega(p,v.n,v.c)});render()});
+}
+function eliminaOcc(o){
+  const pp=piattiOcc(o.id);pp.forEach(p=>p.voci.forEach(v=>scollega(p,v.n)));
+  S.piatti=S.piatti.filter(p=>p.occ!==o.id);S.occasioni=S.occasioni.filter(x=>x!==o);
+  op("eliminaOccasione",o.id);occSel=null;occMod=false;occConfermaDel=null;render();renderOcc();
+  toast(`Eliminata «${o.nome}»`,()=>{S.occasioni.push(o);op("salvaOccasione",o);pp.forEach(p=>{S.piatti.push(p);op("salvaPiatto",p)});render()});
+}
+function duplica(o){
+  const n={id:nuovoId(),nome:(o.nome+" (copia)").slice(0,60),data:"",icona:o.icona,arch:false};
+  S.occasioni.push(n);op("salvaOccasione",n);
+  for(const p of piattiOcc(o.id)){const q={id:nuovoId(),occ:n.id,portata:p.portata,nome:p.nome,voci:p.voci.map(v=>({n:v.n,c:v.c,p:false}))};S.piatti.push(q);op("salvaPiatto",q)}
+  occSel=n.id;occMod=false;render();renderOcc();
+  apriOccBox(n);toast("Copia creata: dalle nome e data, poi «Metti in lista ciò che manca»");
+}
+
+/* nuova / modifica occasione */
+function apriOccBox(o){
+  occInModifica=o;$("#occBoxTit").textContent=o?"Modifica occasione":"Nuova occasione";
+  $("#occNome").value=o?o.nome:"";$("#occData").value=o&&/^\d{4}-\d{2}-\d{2}$/.test(o.data)?o.data:"";
+  iconaScelta=o?o.icona:"🍽️";renderIcone();$("#occBox").hidden=false;setTimeout(()=>$("#occNome").focus(),50);
+}
+function renderIcone(){$("#occIcone").innerHTML=ICONE_OCC.map(i=>`<button type="button" data-i="${i}" aria-pressed="${i===iconaScelta}">${i}</button>`).join("")}
+$("#occIcone").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){iconaScelta=b.dataset.i;renderIcone()}});
+$("#occChiudi").addEventListener("click",()=>{$("#occBox").hidden=true});
+$("#occForm").addEventListener("submit",e=>{e.preventDefault();
+  const nome=$("#occNome").value.trim().replace(/\s+/g," ");if(!nome){$("#occNome").focus();return}
+  const data=$("#occData").value||"";
+  if(occInModifica){Object.assign(occInModifica,{nome,data,icona:iconaScelta});op("salvaOccasione",occInModifica)}
+  else{const o={id:nuovoId(),nome,data,icona:iconaScelta,arch:false};S.occasioni.push(o);op("salvaOccasione",o);occSel=o.id;occMod=false}
+  $("#occBox").hidden=true;render();renderOcc();window.scrollTo(0,0);
+});
+
+/* scelta degli articoli di un piatto (dal catalogo, dagli abituali o scritti) */
+function apriPick(p){if(!p)return;pickPiatto=p.id;$("#pickTit").textContent=`Articoli per «${p.nome}»`;$("#pickCerca").value="";renderPick();$("#pickBox").hidden=false}
+function renderPick(){
+  const p=piattoDi(pickPiatto);if(!p)return;
+  const k=chiave($("#pickCerca").value),dentro=new Set(p.voci.map(v=>chiave(v.n)));
+  const c=(n,cat)=>`<button type="button" class="ch${dentro.has(chiave(n))?" on":""}" data-n="${esc(n)}" data-c="${esc(cat)}">${esc(n)}</button>`;
+  let out=[],visti=new Set();
+  p.voci.forEach(v=>{visti.add(chiave(v.n));out.push(c(v.n,v.c))});                 /* prima quelli già scelti */
+  if(k.length>=2){
+    const pool=[...S.abituali.map(x=>[x.nome,x.reparto]),...S.catalogo.map(r=>[r[2],r[0]])];
+    for(const pass of[0,1])for(const[n,cat]of pool){const nk=chiave(n);if(visti.has(nk))continue;if(pass===0?nk.startsWith(k):nk.includes(k)){visti.add(nk);out.push(c(n,cat))}if(out.length>=30)break}
+    if(!visti.has(k))out.push(`<button type="button" class="ch" data-nuovo="1">«${esc(maiuscola($("#pickCerca").value.trim()))}»</button>`);
+  }else S.abituali.slice().sort((a,b)=>b.volte-a.volte).forEach(h=>{if(out.length<20&&!visti.has(h.k)){visti.add(h.k);out.push(c(h.nome,h.reparto))}});
+  $("#pickChips").innerHTML=out.join("")||`<span class="nota">Scrivi il nome di un articolo nella casella.</span>`;
+}
+function aggiungiVoce(p,nome,cat){
+  if(p.voci.some(v=>chiave(v.n)===chiave(nome)))return;
+  const m=trovaArticolo(nome);if(!cat){cat=m?m[1]:guess(nome);if(m&&chiave(m[0])===chiave(nome))nome=m[0]}
+  p.voci.push({n:nome,c:cat,p:false});op("salvaPiatto",p);collega(p,nome,cat);
+}
+$("#pickCerca").addEventListener("input",renderPick);
+$("#pickChips").addEventListener("click",e=>{
+  const p=piattoDi(pickPiatto);if(!p)return;const b=e.target.closest(".ch");if(!b)return;
+  if(b.dataset.nuovo){aggiungiVoce(p,maiuscola($("#pickCerca").value.trim().replace(/\s+/g," ")),null);$("#pickCerca").value=""}
+  else{const i=p.voci.findIndex(v=>chiave(v.n)===chiave(b.dataset.n));if(i>=0)eliminaVoce(p,i,true);else aggiungiVoce(p,b.dataset.n,b.dataset.c)}
+  vibra();renderPick();render();
+});
+$("#pickForm").addEventListener("submit",e=>{e.preventDefault();const p=piattoDi(pickPiatto),t=$("#pickCerca").value.trim().replace(/\s+/g," ");if(!p||!t)return;
+  const m=trovaArticolo(t);aggiungiVoce(p,m?m[0]:maiuscola(t),m?m[1]:null);$("#pickCerca").value="";renderPick();render()});
+$("#pickChiudi").addEventListener("click",()=>{$("#pickBox").hidden=true;pickPiatto=null;renderOcc()});
+
 /* ---------- storico acquisti ---------- */
 const salvaStorico=()=>{if(PIN)DB.scrivi("storico:"+PIN,H)};
 const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -759,7 +1058,7 @@ $("#login").addEventListener("submit",async e=>{e.preventDefault();
 });
 async function entra(pin,st){
   PIN=pin;try{localStorage.setItem("spesa.pin",PIN)}catch(e){}
-  S={articoli:[],abituali:[],catalogo:[],foglio:""};Q=[];H=[];
+  S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:""};Q=[];H=[];occSel=null;occMod=false;filtro="tutto";
   const loc=await DB.leggi("stato:"+PIN),co=await DB.leggi("coda:"+PIN),hs=await DB.leggi("storico:"+PIN);
   const qi=Array.isArray(co)?{t:0,q:co}:(co&&Array.isArray(co.q)?co:{t:-1,q:[]});
   let cp=null;try{cp=JSON.parse(localStorage.getItem("spesa.copia:"+PIN))}catch(e){}
@@ -778,7 +1077,7 @@ function esci(msg,forza){
   esciArmato=0;inVolo=false;ultimoErrore="";
   if(modoSpesa)impostaModo(false);
   PIN="";NOME="";try{localStorage.removeItem("spesa.pin");localStorage.removeItem("spesa.nome")}catch(e){}
-  S={articoli:[],abituali:[],catalogo:[],foglio:""};Q=[];H=[];mostraLogin(msg);
+  S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:""};Q=[];H=[];occSel=null;occMod=false;filtro="tutto";mostraLogin(msg);
 }
 $("#esci").addEventListener("click",()=>esci());
 
