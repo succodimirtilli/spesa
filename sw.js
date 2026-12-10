@@ -1,6 +1,8 @@
-/* Service worker: tiene in cache l'app per l'uso offline.
-   Quando modifichi index.html, cambia VERSIONE (es. v2) così i telefoni prendono la nuova. */
-const VERSIONE = 'spesa-v13';
+/* Service worker: l'app si apre SEMPRE dalla copia sul telefono (anche senza rete o con rete
+   debolissima, come nei supermercati) e intanto, se c'è rete, scarica in silenzio la versione
+   nuova, che si vedrà all'apertura successiva.
+   Quando modifichi i file dell'app, cambia VERSIONE (es. spesa-v15). */
+const VERSIONE = 'spesa-v15';
 const FILE = ['./', 'index.html', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -10,16 +12,23 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== VERSIONE).map(n => caches.delete(n))))
     .then(() => self.clients.claim()));
 });
+
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.hostname.endsWith('google.com') || u.hostname.endsWith('googleusercontent.com')) return; // dati: sempre dalla rete
-  // pagina e file dell'app: prima la rete (aggiornamenti), se offline la cache; font: cache
-  e.respondWith(
-    fetch(e.request).then(r => {
-      if (r.ok && (u.origin === location.origin || u.hostname.includes('fonts.'))) {
-        const copia = r.clone(); caches.open(VERSIONE).then(c => c.put(e.request, copia));
-      }
+  // i dati (script Google) non passano mai dalla cache: li gestisce l'app con la sua coda
+  if (e.request.method !== 'GET' || u.hostname.endsWith('google.com') || u.hostname.endsWith('googleusercontent.com')) return;
+  const nostro = u.origin === location.origin, font = /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+  if (!nostro && !font) return;
+  e.respondWith((async () => {
+    const c = await caches.open(VERSIONE);
+    const inCache = await c.match(e.request, { ignoreSearch: true }) ||
+                    (e.request.mode === 'navigate' ? await c.match('index.html') : undefined);
+    const rete = fetch(e.request).then(r => {
+      if (r.ok || r.type === 'opaque') c.put(e.request, r.clone());   // aggiorno la copia per la prossima volta
       return r;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
-  );
+    }).catch(() => null);
+    if (inCache) { e.waitUntil(rete); return inCache; }                  // subito dalla copia, senza aspettare la rete
+    const r = await Promise.race([rete, new Promise(ok => setTimeout(() => ok(null), 8000))]);
+    return r || new Response('', { status: 504, statusText: 'offline' });
+  })());
 });

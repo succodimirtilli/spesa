@@ -9,7 +9,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- caratteri: non bloccano l'apertura (senza rete si usano quelli del telefono) -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#fbfaf6;--card:#fff;--ink:#1b2a1f;--mute:#5f6d62;--line:#e4e6dc;--green:#2f6b3a;--onGreen:#fff;--red:#d2412c;--soft:#eef4ea}
 @media (prefers-color-scheme:dark){:root{--bg:#141a15;--card:#1d251f;--ink:#eef3ec;--mute:#a6b3a8;--line:#2c362e;--green:#7fc28b;--onGreen:#10170f;--red:#ff7a63;--soft:#233026}}
@@ -286,23 +287,29 @@ const DB={db:null,
     r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ok()}catch(e){ok()}})},
   leggi(k){return new Promise(ok=>{try{const r=this.db.transaction("kv").objectStore("kv").get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch(e){ok()}})},
   scrivi(k,v){try{this.db.transaction("kv","readwrite").objectStore("kv").put(v,k)}catch(e){}}};
-const salva=()=>{if(PIN){DB.scrivi("stato:"+PIN,S);DB.scrivi("coda:"+PIN,Q)}};
+/* Salvataggio sul telefono in due copie: il database (IndexedDB) e una copia istantanea (localStorage),
+   che resta anche se l'app viene chiusa nello stesso istante del tocco. All'apertura vince la più recente. */
+const salva=()=>{if(!PIN)return;const t=Date.now();
+  DB.scrivi("stato:"+PIN,S);DB.scrivi("coda:"+PIN,{t,q:Q});
+  try{localStorage.setItem("spesa.copia:"+PIN,JSON.stringify({t,S,Q}))}catch(e){}};
 
 /* ---------- stato della sincronizzazione ---------- */
-let ultimoErrore="";
+let ultimoErrore="",senzaRete=false;
+const daInviare=n=>`${n} ${n===1?"modifica":"modifiche"} da inviare`;
 function sync(){
   const n=Q.length,dot=$("#dot");
   if(!URL_SCRIPT){dot.className="dot err";$("#syncTxt").textContent="Script non configurato";return}
-  if(!navigator.onLine){dot.className="dot err";$("#syncTxt").textContent=n?`Offline · ${n} in attesa`:"Offline";return}
+  /* senza rete non è un errore: l'app lavora sul telefono e allinea il foglio appena può */
+  if(!navigator.onLine||(senzaRete&&!inVolo)){dot.className="dot";$("#syncTxt").textContent="Senza rete"+(n?" · "+daInviare(n):" · lavoro sul telefono");return}
   if(ultimoErrore&&!inVolo){dot.className="dot err";$("#syncTxt").textContent=`Errore${n?` · ${n} in attesa`:""} (tocca)`;return}
   dot.className="dot"+(n||inVolo?"":" ok");
-  $("#syncTxt").textContent=inVolo?"Sincronizzazione…":n?`${n} ${n===1?"modifica":"modifiche"} da inviare`:"Sincronizzato";
+  $("#syncTxt").textContent=inVolo?"Sincronizzazione…":n?daInviare(n):"Sincronizzato";
 }
 
 /* ---------- comunicazione con lo script ---------- */
 async function chiama(ops,corpo,pin){
   pin=pin||PIN;
-  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);   /* mai più di 30 s in attesa */
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);   /* rete debole (supermercato): si rinuncia dopo 15 s, la coda resta sul telefono */
   let r,j;
   try{
     r=(ops||corpo)?await fetch(URL_SCRIPT,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(corpo||{pin,ops}),signal:ac.signal})
@@ -310,7 +317,7 @@ async function chiama(ops,corpo,pin){
     if(!r.ok)throw new Error("lo script risponde HTTP "+r.status);
     const testo=await r.text();
     try{j=JSON.parse(testo)}catch(x){throw new Error("lo script non risponde con dati: controlla il deployment («Chiunque», Nuova versione)")}
-  }catch(x){throw x.name==="AbortError"?new Error("lo script non risponde (30 s)"):x}
+  }catch(x){throw x.name==="AbortError"?new Error("rete troppo lenta: riprovo all'uscita o al rientro"):x}
   finally{clearTimeout(tm)}
   if(j.errore){const e=new Error(j.errore);e.codice=j.codice;throw e}
   return j;
@@ -336,8 +343,10 @@ async function sincronizza(soloInvio){
       if(!Q.length)applica(st);
     }
     if(!soloInvio&&!Q.length&&!toccatoDa(1500)){const st=await chiama();if(!Q.length)applica(st)}
-    ultimoErrore="";
-  }catch(e){console.warn(e);errore=true;ultimoErrore=e.message||String(e);
+    ultimoErrore="";senzaRete=false;
+  }catch(e){console.warn(e);errore=true;
+    /* rete assente o troppo lenta -> "Senza rete"; risposta sbagliata dello script -> errore vero */
+    if(e.name==="TypeError"||/rete troppo lenta/.test(e.message)){senzaRete=true;ultimoErrore=""}else{senzaRete=false;ultimoErrore=e.message||String(e)}
     if(e.codice==="nopin"){inVolo=false;esci("Il tuo PIN non è più valido: entra di nuovo.",true);return}
     if(e.codice==="bloccato")toast(e.message)}
   inVolo=false;sync();
@@ -519,7 +528,7 @@ $("#refresh").addEventListener("click",()=>{if(ultimoErrore&&!inVolo)toast("Sinc
    - uscita dall'app (home, altra app, schermo spento): invia le modifiche in coda
    - tocco sullo stato accanto al nome: sincronizzazione completa
    - ritorno della rete, solo se ci sono modifiche in coda */
-window.addEventListener("online",()=>{if(Q.length)sincronizza(true)});
+window.addEventListener("online",()=>{senzaRete=false;sincronizza()});   /* torna la rete: invio la coda e ricevo le novità */
 window.addEventListener("offline",sync);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(Q.length)sincronizza(true)}else sincronizza()});
 window.addEventListener("pagehide",()=>{if(Q.length)sincronizza(true)});
@@ -752,7 +761,11 @@ async function entra(pin,st){
   PIN=pin;try{localStorage.setItem("spesa.pin",PIN)}catch(e){}
   S={articoli:[],abituali:[],catalogo:[],foglio:""};Q=[];H=[];
   const loc=await DB.leggi("stato:"+PIN),co=await DB.leggi("coda:"+PIN),hs=await DB.leggi("storico:"+PIN);
-  if(loc&&loc.articoli)S=loc;if(Array.isArray(co))Q=co;H=Array.isArray(hs)?hs:[];meseSel=null;$("#cerca").value="";
+  const qi=Array.isArray(co)?{t:0,q:co}:(co&&Array.isArray(co.q)?co:{t:-1,q:[]});
+  let cp=null;try{cp=JSON.parse(localStorage.getItem("spesa.copia:"+PIN))}catch(e){}
+  if(cp&&cp.S&&cp.S.articoli&&cp.t>qi.t){S=cp.S;Q=Array.isArray(cp.Q)?cp.Q:[]}      /* la copia istantanea è più recente */
+  else{if(loc&&loc.articoli)S=loc;Q=qi.q}
+  H=Array.isArray(hs)?hs:[];meseSel=null;$("#cerca").value="";
   $("#login").hidden=true;$("#app").hidden=false;path=[];
   if(st&&!Q.length)applica(st);else{aggiornaReparti();render()}
   sync();sincronizza();
