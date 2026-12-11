@@ -215,6 +215,17 @@ body.spesa .nm .tag{font-size:15px}
 .icone button{width:46px;height:46px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:24px}
 .icone button[aria-pressed=true]{border:2px solid var(--green);background:var(--soft)}
 .legenda{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.vista{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}
+.vista button{min-height:42px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600;font-size:14px}
+.vista button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lettere{position:sticky;top:64px;z-index:2;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding:6px 0;margin:0 -2px}
+.lettere::-webkit-scrollbar{display:none}
+.lettere button{flex:none;min-width:38px;min-height:34px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-weight:700;font-size:14px;color:var(--green)}
+.lett{scroll-margin-top:122px}
+.lett h3{font:700 20px Fraunces,Georgia,serif;color:var(--green);margin:14px 0 6px;border-bottom:1px solid var(--line)}
+.catScelta{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.catScelta button{min-height:56px;border:1px solid var(--line);background:var(--card);border-radius:12px;text-align:left;padding:8px 10px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;line-height:1.2}
+.catScelta button .e{font-size:22px}
 .foot{margin-top:28px;font-size:13px;color:var(--mute);text-align:center}
 .foot a{color:var(--green)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:20;max-width:92vw;width:max-content;min-width:min(340px,92vw);justify-content:space-between}
@@ -249,7 +260,7 @@ body.spesa .nm .tag{font-size:15px}
     <button role="tab" id="tabLista" aria-selected="true">Lista<span class="n" id="nOpen" hidden></span></button>
     <button role="tab" id="tabAgg" aria-selected="false">Aggiungi</button>
     <button role="tab" id="tabSto" aria-selected="false">Storico</button>
-    <button role="tab" id="tabOcc" aria-selected="false">Occasioni</button>
+    <button role="tab" id="tabOcc" aria-selected="false">Menu</button>
   </nav>
 
   <!-- ===== LISTA ===== -->
@@ -264,6 +275,7 @@ body.spesa .nm .tag{font-size:15px}
       <button id="btnVoce" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dì cosa serve</span></button>
       <button id="btnScan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span>Codice a barre</span></button>
     </div>
+    <div class="vista" id="vista" role="group" aria-label="Come vedere il catalogo"><button type="button" data-v="cat" aria-pressed="true">Per categorie</button><button type="button" data-v="az" aria-pressed="false">A–Z, tutti gli articoli</button></div>
     <div class="cat" style="margin-top:4px">
       <div class="bc" id="bc"></div>
       <div id="catBody"></div>
@@ -293,9 +305,17 @@ body.spesa .nm .tag{font-size:15px}
   </div>
 </div>
 
-<!-- nuova / modifica occasione -->
+<!-- articolo detto a voce che non è nel catalogo: in quale categoria? -->
+<div class="modale" id="catAskBox" hidden><div>
+  <h2 id="catAskTit">Dove lo metto?</h2>
+  <p class="nota" id="catAskNota"></p>
+  <div class="catScelta" id="catAskScelte"></div>
+  <button class="chiudi" id="catAskSalta" type="button">Non aggiungerlo</button>
+</div></div>
+
+<!-- nuovo / modifica menu -->
 <div class="modale" id="occBox" hidden><div>
-  <h2 id="occBoxTit">Nuova occasione</h2>
+  <h2 id="occBoxTit">Nuovo menu</h2>
   <form id="occForm" autocomplete="off">
     <div class="riga"><input id="occNome" placeholder="Nome, es. Cena di Natale" maxlength="60" required></div>
     <div class="riga"><input id="occData" type="date" aria-label="Data"></div>
@@ -381,30 +401,37 @@ const salva=()=>{if(!PIN)return;const t=Date.now();
   try{localStorage.setItem("spesa.copia:"+PIN,JSON.stringify({t,S,Q,nome:NOME}))}catch(e){}};
 
 /* ---------- stato della sincronizzazione ---------- */
-let ultimoErrore="",senzaRete=false;
+let ultimoErrore="",senzaRete=false,intoppo="";   /* intoppo: motivo di un invio non riuscito che NON è un errore dello script */
 const daInviare=n=>`${n} ${n===1?"modifica":"modifiche"} da inviare`;
 function sync(){
   const n=Q.length,dot=$("#dot");
   if(!URL_SCRIPT){dot.className="dot err";$("#syncTxt").textContent="Script non configurato";return}
   /* senza rete non è un errore: l'app lavora sul telefono e allinea il foglio appena può */
-  if(!navigator.onLine||(senzaRete&&!inVolo)){dot.className="dot";$("#syncTxt").textContent="Senza rete"+(n?" · "+daInviare(n):" · lavoro sul telefono");return}
+  if(!navigator.onLine){dot.className="dot";$("#syncTxt").textContent="Senza rete"+(n?" · "+daInviare(n):" · lavoro sul telefono");return}
+  if(intoppo&&!inVolo){dot.className="dot";$("#syncTxt").textContent=(senzaRete?"Non raggiungo il foglio":"Il foglio risponde lentamente")+(n?" · "+daInviare(n):"")+" (tocca)";return}
   if(ultimoErrore&&!inVolo){dot.className="dot err";$("#syncTxt").textContent=`Errore${n?` · ${n} in attesa`:""} (tocca)`;return}
   dot.className="dot"+(n||inVolo?"":" ok");
   $("#syncTxt").textContent=inVolo?"Sincronizzazione…":n?daInviare(n):"Sincronizzato";
 }
 
 /* ---------- comunicazione con lo script ---------- */
-async function chiama(ops,corpo,pin){
+async function chiama(ops,corpo,pin,uscita){
   pin=pin||PIN;
-  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);   /* rete debole (supermercato): si rinuncia dopo 15 s, la coda resta sul telefono */
+  /* attesa massima: 45 s per l'invio (Google può essere lento), 30 s per leggere; la coda resta comunque sul telefono */
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),(ops||corpo)?45000:30000);
   let r,j;
   try{
-    r=(ops||corpo)?await fetch(URL_SCRIPT,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(corpo||{pin,ops}),signal:ac.signal})
+    const corpoTxt=JSON.stringify(corpo||{pin,ops});
+    r=(ops||corpo)?await fetch(URL_SCRIPT,{method:"POST",keepalive:!!uscita&&corpoTxt.length<60000,   /* keepalive solo quando si esce dall'app */
+                                headers:{"Content-Type":"text/plain;charset=utf-8"},body:corpoTxt,signal:ac.signal})
                   :await fetch(URL_SCRIPT+"?api=stato&pin="+encodeURIComponent(pin)+"&t="+Date.now(),{signal:ac.signal});
     if(!r.ok)throw new Error("lo script risponde HTTP "+r.status);
     const testo=await r.text();
     try{j=JSON.parse(testo)}catch(x){throw new Error("lo script non risponde con dati: controlla il deployment («Chiunque», Nuova versione)")}
-  }catch(x){throw x.name==="AbortError"?new Error("rete troppo lenta: riprovo all'uscita o al rientro"):x}
+  }catch(x){
+    if(x.name==="AbortError"){const e=new Error("il foglio Google non ha risposto entro "+((ops||corpo)?45:30)+" secondi");e.lento=true;throw e}
+    if(x.name==="TypeError"){const e=new Error("collegamento con lo script non riuscito ("+x.message+")");e.rete=true;throw e}
+    throw x}
   finally{clearTimeout(tm)}
   if(j.errore){const e=new Error(j.errore);e.codice=j.codice;throw e}
   return j;
@@ -417,24 +444,24 @@ function applica(st){
 }
 /* manda la coda; quando è vuota, prende lo stato del server */
 let ancora=false;
-async function sincronizza(soloInvio){
+async function sincronizza(soloInvio,uscita){
   if(!PIN)return;
   if(inVolo){if(Q.length)ancora=true;return}           /* c'è già un invio: ripeto appena finisce */
   if(!URL_SCRIPT||!navigator.onLine){sync();return}
   inVolo=true;sync();let errore=false;
   try{
     while(Q.length){
-      const lotto=Q.slice(0,50);
-      const st=await chiama(lotto);
+      const lotto=Q.slice(0,10);                         /* lotti piccoli: ogni richiesta resta veloce */
+      const st=await chiama(lotto,null,null,uscita);
       Q.splice(0,lotto.length);salva();
       if(st.errori&&st.errori.length)console.warn(st.errori);
       if(!Q.length)applica(st);
     }
     if(!soloInvio&&!Q.length&&!toccatoDa(1500)){const st=await chiama();if(!Q.length)applica(st)}
-    ultimoErrore="";senzaRete=false;
+    ultimoErrore="";senzaRete=false;intoppo="";
   }catch(e){console.warn(e);errore=true;
     /* rete assente o troppo lenta -> "Senza rete"; risposta sbagliata dello script -> errore vero */
-    if(e.name==="TypeError"||/rete troppo lenta/.test(e.message)){senzaRete=true;ultimoErrore=""}else{senzaRete=false;ultimoErrore=e.message||String(e)}
+    if(e.lento||e.rete){senzaRete=!!e.rete;intoppo=e.message;ultimoErrore=""}else{senzaRete=false;intoppo="";ultimoErrore=e.message||String(e)}
     if(e.codice==="nopin"){inVolo=false;esci("Il tuo PIN non è più valido: entra di nuovo.",true);return}
     if(e.codice==="bloccato")toast(e.message)}
   inVolo=false;sync();
@@ -483,17 +510,34 @@ function renderLista(){
     REP.map((r,i)=>{const g=A.filter(a=>repIdx(a.reparto)===i).sort((x,y)=>x.nome.localeCompare(y.nome,"it"));if(!g.length)return"";
       return`<section class="rep"><h2><span style="font:inherit;color:inherit">${ico(r)} ${esc(r)}</span><span>${g.length}</span></h2><ul>${g.map(a=>`${rigaArt(a)}`).join("")}</ul></section>`}).join("")+
     occIn.map(o=>{const g=tutti.filter(a=>gruppoDi(a)===o.id).sort((x,y)=>repIdx(x.reparto)-repIdx(y.reparto)||x.nome.localeCompare(y.nome,"it"));
-      return`<section class="rep occRep"><h2><span style="font:inherit;color:inherit">${esc(o.icona)} ${esc(o.nome)}</span><span>${g.length}</span></h2><p class="occRepSub">${esc(dataTxt(o.data))} · ingredienti dell'occasione</p><ul>${g.map(a=>rigaArt(a,piattiCon(o.id,a.nome))).join("")}</ul></section>`}).join("");
+      return`<section class="rep occRep"><h2><span style="font:inherit;color:inherit">${esc(o.icona)} ${esc(o.nome)}</span><span>${g.length}</span></h2><p class="occRepSub">${esc(dataTxt(o.data))} · ingredienti del menu</p><ul>${g.map(a=>rigaArt(a,piattiCon(o.id,a.nome))).join("")}</ul></section>`}).join("");
 }
 let scrivo="";  /* "tip" | "art": casella per un nuovo elemento aperta */
 const boxNuovo=ph=>`<form class="nuovoBox" id="nuovoBox" autocomplete="off"><input id="nuovoNome" placeholder="${esc(ph)}" maxlength="60"><button class="btn" type="submit">Salva</button></form>`;
 const chip=(nome,cat)=>`<button class="ch${aperto(nome)?" on":""}" data-n="${esc(nome)}" data-c="${esc(cat)}">${esc(nome)}</button>`;
+let vistaCat="cat";try{vistaCat=localStorage.getItem("spesa.vista")==="az"?"az":"cat"}catch(e){}
+function renderAZ(){
+  $("#bc").innerHTML=`<b>Tutti gli articoli</b>`;
+  const tutti=new Map();
+  for(const r of S.catalogo){const k=chiave(r[2]);if(!tutti.has(k))tutti.set(k,[r[2],r[0]])}
+  for(const h of S.abituali)if(!tutti.has(h.k))tutti.set(h.k,[h.nome,h.reparto]);      /* anche quelli scritti da te */
+  const L=[...tutti.values()].sort((a,b)=>a[0].localeCompare(b[0],"it",{sensitivity:"base"}));
+  if(!L.length){$("#catBody").innerHTML=`<div class="empty">Catalogo in arrivo alla prima connessione…</div>`;return}
+  const iniz=x=>x[0].normalize("NFD").charAt(0).toUpperCase().replace(/[^A-Z]/,"#");
+  const lettere=[...new Set(L.map(iniz))];
+  $("#catBody").innerHTML=`<div class="lettere">${lettere.map(l=>`<button type="button" data-l="${l}">${l}</button>`).join("")}</div>`+
+    lettere.map(l=>`<div class="lett" id="lett-${l==="#"?"num":l}"><h3>${l}</h3><div class="chips">${L.filter(x=>iniz(x)===l).map(([n,c])=>chip(n,c)).join("")}</div></div>`).join("");
+}
+$("#vista").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;vistaCat=b.dataset.v;try{localStorage.setItem("spesa.vista",vistaCat)}catch(x){}
+  path=[];gestione=false;scrivo="";renderCatalogo()});
 function renderCatalogo(){
+  document.querySelectorAll("#vista [data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===vistaCat));
+  if(vistaCat==="az")return renderAZ();
   const[c,t]=path;
   let bc=path.length?`<button data-p="0">Catalogo</button>`:`<b>Catalogo</b>`;
   if(c)bc+=t?` <span>›</span> <button data-p="1">${esc(c)}</button> <span>›</span> <b>${esc(t)}</b>`:` <span>›</span> <b>${esc(c)}</b>`;
   $("#bc").innerHTML=bc;
-  const conta=cat=>S.articoli.filter(a=>!a.preso&&a.reparto===cat).length;
+  const conta=cat=>S.articoli.filter(a=>!a.preso&&!gruppoDi(a)&&a.reparto===cat).length;
   let h="";
   if(!c){
     const cats=REP.filter(x=>x!=="Altro"&&S.catalogo.some(r=>r[0]===x));
@@ -555,6 +599,7 @@ function suChip(e){
   if(a)togli(a);else addItem(nome,"",cat);
 }
 $("#catBody").addEventListener("click",e=>{
+  const le=e.target.closest("[data-l]");if(le){const d=$("#lett-"+(le.dataset.l==="#"?"num":le.dataset.l));if(d)d.scrollIntoView({block:"start"});return}
   const g=e.target.closest("[data-go]");
   if(g){path.push(g.dataset.go);gestione=false;scrivo="";renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
   if(e.target.closest("#gest")){gestione=!gestione;scrivo="";renderCatalogo();return}
@@ -621,7 +666,7 @@ $("#list").addEventListener("click",e=>{
     inp.addEventListener("blur",()=>chiudi(true));
   }
 });
-$("#refresh").addEventListener("click",()=>{if(ultimoErrore&&!inVolo)toast("Sincronizzazione non riuscita: "+ultimoErrore);sincronizza()});
+$("#refresh").addEventListener("click",()=>{if(!inVolo&&(ultimoErrore||intoppo))toast("Ultimo tentativo: "+(ultimoErrore||intoppo)+". Riprovo ora…");sincronizza()});
 
 /* ---------- avvio ---------- */
 /* Sincronizzazione solo in momenti precisi:
@@ -629,10 +674,10 @@ $("#refresh").addEventListener("click",()=>{if(ultimoErrore&&!inVolo)toast("Sinc
    - uscita dall'app (home, altra app, schermo spento): invia le modifiche in coda
    - tocco sullo stato accanto al nome: sincronizzazione completa
    - ritorno della rete, solo se ci sono modifiche in coda */
-window.addEventListener("online",()=>{senzaRete=false;sincronizza()});   /* torna la rete: invio la coda e ricevo le novità */
+window.addEventListener("online",()=>{senzaRete=false;intoppo="";sincronizza()});   /* torna la rete: invio la coda e ricevo le novità */
 window.addEventListener("offline",sync);
-document.addEventListener("visibilitychange",()=>{if(document.hidden){if(Q.length)sincronizza(true)}else sincronizza()});
-window.addEventListener("pagehide",()=>{if(Q.length)sincronizza(true)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(Q.length)sincronizza(true,true)}else sincronizza()});
+window.addEventListener("pagehide",()=>{if(Q.length)sincronizza(true,true)});
 
 /* ---------- ricerca di un articolo per nome (voce e codice a barre) ---------- */
 const radice=w=>w.replace(/[aeiouàèéìòù]+$/,"");                    /* mela/mele -> mel */
@@ -684,16 +729,32 @@ const ART=/^(?:(?:il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|un|uno|una)\
 function aggiungiDettato(testo){
   const parti=chiave(testo).replace(/[.!?]/g,",").split(/\s*(?:,|;|\be\b|\bed\b|\bpoi\b|\banche\b|\bpiù\b)\s*/)
     .map(p=>p.replace(QUANT,"").replace(ART,"").trim()).filter(p=>p.length>=2);
-  const fatti=[],gia=[];
+  const fatti=[],gia=[],ignoti=[];
   for(const p of parti){
-    const m=trovaArticolo(p),nome=m?m[0]:maiuscola(p),cat=m?m[1]:null;
+    const m=trovaArticolo(p),nome=m?m[0]:maiuscola(p);
     if(aperto(nome)){gia.push(nome);continue}
-    const o=addItem(nome,"",cat);if(o)fatti.push(o);
+    if(!m){if(!ignoti.includes(nome))ignoti.push(nome);continue}       /* non è nel catalogo: chiedo dove metterlo */
+    const o=addItem(nome,"",m[1]);if(o)fatti.push(o);
   }
-  if(!fatti.length){toast(gia.length?"Già in lista: "+gia.join(", "):`Non ho capito “${testo}”`);return}
+  if(ignoti.length)chiediCategoria(ignoti);
+  if(!fatti.length){if(!ignoti.length)toast(gia.length?"Già in lista: "+gia.join(", "):`Non ho capito “${testo}”`);return}
   toast("Aggiunti: "+fatti.map(o=>o.nome).join(", ")+(gia.length?" · già c'erano: "+gia.join(", "):""),()=>{
     const ids=new Set(fatti.map(o=>o.id));S.articoli=S.articoli.filter(a=>!ids.has(a.id));render();fatti.forEach(o=>op("elimina",o.id))});
 }
+
+/* articoli detti a voce che non sono nel catalogo: uno alla volta chiedo la categoria, poi vanno in lista */
+let daChiedere=[];
+function chiediCategoria(nomi){daChiedere.push(...nomi.filter(n=>!daChiedere.includes(n)));if($("#catAskBox").hidden)prossimaDomanda()}
+function prossimaDomanda(){
+  const n=daChiedere[0];if(!n){$("#catAskBox").hidden=true;return}
+  $("#catAskTit").textContent=`Dove metto «${n}»?`;
+  $("#catAskNota").textContent=daChiedere.length>1?`Non è nel catalogo. Poi ti chiedo anche: ${daChiedere.slice(1).join(", ")}.`:"Non è nel catalogo: scegli la categoria, la prossima volta me lo ricordo.";
+  $("#catAskScelte").innerHTML=REP.map(r=>`<button type="button" data-cat="${esc(r)}"><span class="e">${ico(r)}</span>${esc(r)}</button>`).join("");
+  $("#catAskBox").hidden=false;
+}
+$("#catAskScelte").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;
+  const n=daChiedere.shift();if(n&&!aperto(n)){addItem(n,"",b.dataset.cat);toast(`Aggiunto «${n}» in ${b.dataset.cat}`)}prossimaDomanda()});
+$("#catAskSalta").addEventListener("click",()=>{const n=daChiedere.shift();if(n)toast(`«${n}» non aggiunto`);prossimaDomanda()});
 
 /* ---------- 10. codice a barre ---------- */
 let flusso=null,giroScan=null,lettore=null;
@@ -790,7 +851,7 @@ function renderOcc(){
 function schedaOcc(o){
   const pi=piattiOcc(o.id),np=new Set(pi.map(p=>p.portata)).size,c=contiOcc(o.id);
   return`<div class="occBox${o.arch?" arch":""}"><button class="occ" type="button" data-o="${esc(o.id)}"><span class="e">${esc(o.icona)}</span><span><b>${esc(o.nome)}</b>
-    <small>${esc(dataTxt(o.data))} · ${np} portat${np===1?"a":"e"} · ${pi.length} piatt${pi.length===1?"o":"i"}${o.arch?" · conclusa":""}</small>
+    <small>${esc(dataTxt(o.data))} · ${np} portat${np===1?"a":"e"} · ${pi.length} piatt${pi.length===1?"o":"i"}${o.arch?" · concluso":""}</small>
     <small class="ingCnt">${c.tot?`<b>${c.tot}</b> ingredient${c.tot===1?"e":"i"}${c.inLista?` · ${c.inLista} in lista`:""}${c.presi?` · ${c.presi} acquistat${c.presi===1?"o":"i"}`:""}`:"nessun ingrediente"}</small></span><span class="pc">›</span></button>
     ${bottoneLista(o,c)}</div>`;
 }
@@ -821,20 +882,20 @@ function creaLista(o){
 function renderElenco(){
   const att=S.occasioni.filter(o=>!o.arch).sort((a,b)=>(a.data||"9999").localeCompare(b.data||"9999"));
   const arc=S.occasioni.filter(o=>o.arch).sort((a,b)=>(b.data||"").localeCompare(a.data||""));
-  $("#occLista").innerHTML=`<button class="nuovaOcc" id="occNuova" type="button">+ Nuova occasione</button>`+
-    (att.length?`<div class="sez">In programma</div>`+att.map(schedaOcc).join(""):`<div class="empty">Nessuna occasione in programma.<br>Crea un pranzo, una cena o una festa e scrivi il menù, portata per portata.</div>`)+
-    (arc.length?`<div class="sez">Concluse · si possono duplicare</div>`+arc.map(schedaOcc).join(""):"");
+  $("#occLista").innerHTML=`<button class="nuovaOcc" id="occNuova" type="button">+ Nuovo menu</button>`+
+    (att.length?`<div class="sez">In programma</div>`+att.map(schedaOcc).join(""):`<div class="empty">Nessun menu in programma.<br>Crea il menu di un pranzo, una cena o una festa, portata per portata.</div>`)+
+    (arc.length?`<div class="sez">Conclusi · si possono duplicare</div>`+arc.map(schedaOcc).join(""):"");
 }
 const formPiatto=port=>`<form class="nuovoPiatto" data-port="${esc(port)}" autocomplete="off"><input placeholder="Piatto in ${esc(port)}, es. ${port==="Antipasti"?"Tramezzini":port==="Dolci"?"Tiramisù":"Lasagne"}" maxlength="60"><button class="btn" type="submit">Aggiungi</button></form>`;
 function renderDettaglio(o){
   const pi=piattiOcc(o.id);
-  let h=`<button class="indietro" id="occIndietro" type="button">‹ Occasioni</button>
-    <div class="otit"><h2>${esc(o.icona)} ${esc(o.nome)}</h2><span>${esc(dataTxt(o.data))}${o.arch?" · conclusa":""}</span></div>
-    <div class="oazioni"><button id="occModBtn" type="button" aria-pressed="${occMod}">${occMod?"Fatto":"Modifica occasione"}</button></div>
+  let h=`<button class="indietro" id="occIndietro" type="button">‹ Menu</button>
+    <div class="otit"><h2>${esc(o.icona)} ${esc(o.nome)}</h2><span>${esc(dataTxt(o.data))}${o.arch?" · concluso":""}</span></div>
+    <div class="oazioni"><button id="occModBtn" type="button" aria-pressed="${occMod}">${occMod?"Fatto":"Modifica menu"}</button></div>
     ${occMod?"":bottoneLista(o,contiOcc(o.id))}`;
   if(occMod)h+=`<div class="oazioni"><button id="occEdit" type="button">✎ Nome, data, icona</button><button id="occDup" type="button">⧉ Duplica</button>
       <button id="occArch" type="button">${o.arch?"↺ Riapri":"✓ Concludi"}</button>
-      <button class="rosso" id="occDel" type="button">${occConfermaDel===o.id?"Tocca di nuovo per eliminare":"🗑 Elimina occasione"}</button></div>`;
+      <button class="rosso" id="occDel" type="button">${occConfermaDel===o.id?"Tocca di nuovo per eliminare":"🗑 Elimina menu"}</button></div>`;
   const usate=PORTATE.filter(x=>pi.some(p=>p.portata===x)).concat([...new Set(pi.map(p=>p.portata))].filter(x=>!PORTATE.includes(x)));
   for(const port of usate){
     const pp=pi.filter(p=>p.portata===port).sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);   /* ordine di inserimento (l'id comincia con l'ora) */
@@ -862,7 +923,7 @@ $("#occDett").addEventListener("click",e=>{
   if(t.closest("#occModBtn")){occMod=!occMod;occConfermaDel=null;renderOcc();return}
   if(t.closest("#occEdit"))return apriOccBox(o);
   if(t.closest("#occDup"))return duplica(o);
-  if(t.closest("#occArch")){o.arch=!o.arch;op("salvaOccasione",o);toast(o.arch?`«${o.nome}» conclusa`:`«${o.nome}» riaperta`);renderOcc();return}
+  if(t.closest("#occArch")){o.arch=!o.arch;op("salvaOccasione",o);toast(o.arch?`«${o.nome}» concluso`:`«${o.nome}» riaperto`);renderOcc();return}
   if(t.closest("#occDel")){
     if(occConfermaDel!==o.id){occConfermaDel=o.id;renderOcc();setTimeout(()=>{if(occConfermaDel===o.id){occConfermaDel=null;renderOcc()}},4000);return}
     return eliminaOcc(o);
@@ -887,16 +948,20 @@ function eliminaPiatto(p){
 }
 function eliminaOcc(o){
   const pp=piattiOcc(o.id);
+  const arts=S.articoli.filter(a=>!a.preso&&gruppoDi(a)===o.id);          /* i suoi articoli ancora in Lista */
+  S.articoli=S.articoli.filter(a=>!arts.includes(a));arts.forEach(a=>op("elimina",a.id));
   S.piatti=S.piatti.filter(p=>p.occ!==o.id);S.occasioni=S.occasioni.filter(x=>x!==o);
-  op("eliminaOccasione",o.id);occSel=null;occMod=false;occConfermaDel=null;renderOcc();
-  toast(`Eliminata «${o.nome}»`,()=>{S.occasioni.push(o);op("salvaOccasione",o);pp.forEach(p=>{S.piatti.push(p);op("salvaPiatto",p)});renderOcc()});
+  op("eliminaOccasione",o.id);occSel=null;occMod=false;occConfermaDel=null;render();renderOcc();
+  toast(`Eliminato «${o.nome}»`+(arts.length?` e ${arts.length} articol${arts.length===1?"o":"i"} dalla Lista`:""),()=>{
+    S.occasioni.push(o);op("salvaOccasione",o);pp.forEach(p=>{S.piatti.push(p);op("salvaPiatto",p)});
+    arts.forEach(a=>S.articoli.push(a));if(arts.length)op("ripristina",arts);render();renderOcc()});
 }
 function duplica(o){
   const n={id:nuovoId(),nome:(o.nome+" (copia)").slice(0,60),data:"",icona:o.icona,arch:false};
   S.occasioni.push(n);op("salvaOccasione",n);
   for(const p of piattiOcc(o.id)){const q={id:nuovoId(),occ:n.id,portata:p.portata,nome:p.nome,voci:p.voci.map(v=>({n:v.n,c:v.c,p:false}))};S.piatti.push(q);op("salvaPiatto",q)}
   occSel=n.id;occMod=false;renderOcc();
-  apriOccBox(n);toast("Copia creata con lo stesso menù e gli stessi ingredienti: dalle nome e data");
+  apriOccBox(n);toast("Copia creata con gli stessi piatti e ingredienti: dalle nome e data");
 }
 
 /* ---------- ingredienti di un piatto (per ora restano nel piatto, non vanno nella Lista) ---------- */
@@ -944,7 +1009,7 @@ $("#occDett").addEventListener("submit",e=>{
 
 /* nuova / modifica occasione */
 function apriOccBox(o){
-  occInModifica=o;$("#occBoxTit").textContent=o?"Modifica occasione":"Nuova occasione";
+  occInModifica=o;$("#occBoxTit").textContent=o?"Modifica menu":"Nuovo menu";
   $("#occNome").value=o?o.nome:"";$("#occData").value=o&&/^\d{4}-\d{2}-\d{2}$/.test(o.data)?o.data:"";
   iconaScelta=o?o.icona:"🍽️";renderIcone();$("#occBox").hidden=false;setTimeout(()=>$("#occNome").focus(),50);
 }
@@ -1050,7 +1115,7 @@ $("#login").addEventListener("submit",async e=>{e.preventDefault();
   try{
     const st=nuovo?await chiama(null,{crea:true,pin,nome:$("#lNome").value.trim()}):await chiama(null,null,pin);
     await entra(pin,st);
-  }catch(x){err.textContent=x.codice?x.message:"Connessione non riuscita: "+(x.message==="Failed to fetch"?"lo script non è raggiungibile (URL in config.js sbagliato, o accesso non impostato su «Chiunque»)":x.message)}
+  }catch(x){err.textContent=x.codice?x.message:"Connessione non riuscita: "+(x.rete?"lo script non è raggiungibile (rete instabile, URL in config.js sbagliato o accesso non impostato su «Chiunque»)":x.message)}
   $("#lBtn").disabled=false;
 });
 /* dati di un PIN già presenti sul telefono? (copia istantanea o database dell'app) */
@@ -1076,7 +1141,7 @@ let esciArmato=0;
 function esci(msg,forza){
   if(Q.length&&!forza&&!(esciArmato>Date.now())){esciArmato=Date.now()+6000;
     toast(`${Q.length} modifiche non ancora inviate: tocca di nuovo Esci per uscire comunque (restano sul telefono e partono quando rientri)`);sincronizza();return}
-  esciArmato=0;inVolo=false;ultimoErrore="";
+  esciArmato=0;inVolo=false;ultimoErrore="";intoppo="";
   if(modoSpesa)impostaModo(false);
   PIN="";NOME="";try{localStorage.removeItem("spesa.pin");localStorage.removeItem("spesa.nome")}catch(e){}
   S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:""};Q=[];H=[];occSel=null;occMod=false;mostraLogin(msg);
