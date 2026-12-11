@@ -310,6 +310,8 @@ body.spesa .nm .tag{font-size:15px}
   <h2 id="catAskTit">Dove lo metto?</h2>
   <p class="nota" id="catAskNota"></p>
   <div class="catScelta" id="catAskScelte"></div>
+  <form class="riga" id="catAskNuova" autocomplete="off" hidden><input id="catAskNome" placeholder="Nuova sottovoce, es. Varie" maxlength="40"><button class="btn" type="submit">Crea</button></form>
+  <button class="chiudi" id="catAskIndietro" type="button" hidden>‹ Cambia voce</button>
   <button class="chiudi" id="catAskSalta" type="button">Non aggiungerlo</button>
 </div></div>
 
@@ -540,7 +542,7 @@ function renderCatalogo(){
   const conta=cat=>S.articoli.filter(a=>!a.preso&&!gruppoDi(a)&&a.reparto===cat).length;
   let h="";
   if(!c){
-    const cats=REP.filter(x=>x!=="Altro"&&S.catalogo.some(r=>r[0]===x));
+    const cats=REP.filter(x=>S.catalogo.some(r=>r[0]===x));          /* «Altro» compare quando contiene articoli */
     h=`<div class="grid">`+(S.abituali.length?`<button class="tile" data-go="${ABI}"><span class="e">⭐</span><span class="t">Abituali<span class="s">i più comprati</span></span></button>`:"")+
       cats.map(x=>{const n=conta(x);return`<button class="tile" data-go="${esc(x)}"><span class="e">${ico(x)}</span><span class="t">${esc(x)}</span>${n?`<span class="n">${n}</span>`:""}</button>`}).join("")+`</div>`;
     if(!S.catalogo.length)h=`<div class="empty">${URL_SCRIPT?"Catalogo in arrivo alla prima connessione…":"Configura lo script per caricare il catalogo."}</div>`;
@@ -743,17 +745,37 @@ function aggiungiDettato(testo){
 }
 
 /* articoli detti a voce che non sono nel catalogo: uno alla volta chiedo la categoria, poi vanno in lista */
-let daChiedere=[];
+/* Passo 1: la voce (categoria). Passo 2: la sottovoce (tipologia), esistente o nuova.
+   L'articolo entra nel catalogo sotto voce e sottovoce, e nella lista. */
+let daChiedere=[],askCat=null;
 function chiediCategoria(nomi){daChiedere.push(...nomi.filter(n=>!daChiedere.includes(n)));if($("#catAskBox").hidden)prossimaDomanda()}
 function prossimaDomanda(){
-  const n=daChiedere[0];if(!n){$("#catAskBox").hidden=true;return}
+  askCat=null;const n=daChiedere[0];if(!n){$("#catAskBox").hidden=true;return}
   $("#catAskTit").textContent=`Dove metto «${n}»?`;
-  $("#catAskNota").textContent=daChiedere.length>1?`Non è nel catalogo. Poi ti chiedo anche: ${daChiedere.slice(1).join(", ")}.`:"Non è nel catalogo: scegli la categoria, la prossima volta me lo ricordo.";
+  $("#catAskNota").textContent=(daChiedere.length>1?`Non è nel catalogo. Poi ti chiedo anche: ${daChiedere.slice(1).join(", ")}. `:"Non è nel catalogo. ")+"Scegli la voce:";
   $("#catAskScelte").innerHTML=REP.map(r=>`<button type="button" data-cat="${esc(r)}"><span class="e">${ico(r)}</span>${esc(r)}</button>`).join("");
-  $("#catAskBox").hidden=false;
+  $("#catAskNuova").hidden=true;$("#catAskIndietro").hidden=true;$("#catAskBox").hidden=false;
 }
-$("#catAskScelte").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;
-  const n=daChiedere.shift();if(n&&!aperto(n)){addItem(n,"",b.dataset.cat);toast(`Aggiunto «${n}» in ${b.dataset.cat}`)}prossimaDomanda()});
+function chiediSottovoce(cat){
+  askCat=cat;const n=daChiedere[0];
+  const tip=[];for(const r of S.catalogo)if(r[0]===cat&&!tip.includes(r[1]))tip.push(r[1]);
+  $("#catAskTit").textContent=`«${n}» in ${cat}`;
+  $("#catAskNota").textContent=tip.length?"Scegli la sottovoce, oppure creane una nuova:":"Questa voce non ha ancora sottovoci: creane una (es. Varie).";
+  $("#catAskScelte").innerHTML=tip.map(t=>{const es=S.catalogo.filter(r=>r[0]===cat&&r[1]===t).slice(0,2).map(r=>r[2]).join(", ");
+    return`<button type="button" data-tip="${esc(t)}"><span>${esc(t)}<small style="display:block;font-weight:400;color:var(--mute);font-size:12px">${esc(es)}</small></span></button>`}).join("");
+  $("#catAskNome").value=tip.length?"":"Varie";$("#catAskNuova").hidden=false;$("#catAskIndietro").hidden=false;
+}
+function metti(tip){
+  const n=daChiedere.shift();if(!n||!askCat)return prossimaDomanda();
+  aggiungiAlCatalogo([askCat,tip,n],true);                          /* catalogo + lista */
+  toast(`«${n}» aggiunto in ${askCat} › ${tip} e nella lista`);prossimaDomanda();
+}
+$("#catAskScelte").addEventListener("click",e=>{
+  const c=e.target.closest("[data-cat]");if(c)return chiediSottovoce(c.dataset.cat);
+  const t=e.target.closest("[data-tip]");if(t)return metti(t.dataset.tip);
+});
+$("#catAskNuova").addEventListener("submit",e=>{e.preventDefault();const t=maiuscola($("#catAskNome").value.trim().replace(/\s+/g," "));if(!t){$("#catAskNome").focus();return}metti(t)});
+$("#catAskIndietro").addEventListener("click",prossimaDomanda);
 $("#catAskSalta").addEventListener("click",()=>{const n=daChiedere.shift();if(n)toast(`«${n}» non aggiunto`);prossimaDomanda()});
 
 /* ---------- 10. codice a barre ---------- */
