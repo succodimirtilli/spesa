@@ -226,6 +226,17 @@ body.spesa .nm .tag{font-size:15px}
 .catScelta{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
 .catScelta button{min-height:56px;border:1px solid var(--line);background:var(--card);border-radius:12px;text-align:left;padding:8px 10px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;line-height:1.2}
 .catScelta button .e{font-size:22px}
+.settBox{border:2px solid var(--green)}
+.settG{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.settG.oggi{border:2px solid var(--green);background:var(--soft)}
+.sgh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
+.sgh b{font:700 19px Fraunces,Georgia,serif}
+.oggiTag{display:inline-block;font:700 11px Inter,sans-serif;background:var(--green);color:var(--onGreen);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:3px}
+.settLista{border:1px solid var(--green);background:var(--card);color:var(--green);border-radius:999px;min-height:34px;padding:0 12px;font-size:13.5px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center}
+.settLista.ok{background:var(--soft)}
+.sr{font-size:15px;line-height:1.45;overflow-wrap:anywhere}.sr span{display:inline-block;width:5.2em;color:var(--mute)}
+.sr.vuoto{color:var(--green);font-weight:600;font-size:14px}
+.vuotoP{width:100%;min-height:46px;margin-top:4px;border:1px dashed var(--green);background:none;color:var(--green);border-radius:12px;font-weight:600;font-size:15px;text-align:left;padding:0 14px}
 .foot{margin-top:28px;font-size:13px;color:var(--mute);text-align:center}
 .foot a{color:var(--green)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:20;max-width:92vw;width:max-content;min-width:min(340px,92vw);justify-content:space-between}
@@ -507,12 +518,13 @@ function renderTesta(){
 const rigaArt=(a,nota)=>`<li class="it" data-id="${esc(a.id)}"><div class="nm" data-a="ed">${esc(a.nome)}${a.qta?`<small>${esc(a.qta)}</small>`:""}${nota?`<span class="tag">${esc(nota)}</span>`:""}</div><button class="acq" data-a="ok" aria-label="Acquistato ${esc(a.nome)}" title="Acquistato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="del" data-a="del" aria-label="Elimina ${esc(a.nome)}" title="Elimina dalla lista">×</button></li>`;
 function renderLista(){
   const tutti=S.articoli.filter(a=>!a.preso),A=tutti.filter(a=>!gruppoDi(a));
-  const occIn=S.occasioni.filter(o=>tutti.some(a=>gruppoDi(a)===o.id)).sort((a,b)=>(a.data||"9999").localeCompare(b.data||"9999"));
+  const ordine=o=>eSett(o)?"zz"+o.id:(o.data||"9999");
+  const occIn=S.occasioni.filter(o=>tutti.some(a=>gruppoDi(a)===o.id)).sort((a,b)=>ordine(a).localeCompare(ordine(b)));
   $("#list").innerHTML=!tutti.length?`<div class="empty">Lista vuota. Vai su «Aggiungi».</div>`:
     REP.map((r,i)=>{const g=A.filter(a=>repIdx(a.reparto)===i).sort((x,y)=>x.nome.localeCompare(y.nome,"it"));if(!g.length)return"";
       return`<section class="rep"><h2><span style="font:inherit;color:inherit">${ico(r)} ${esc(r)}</span><span>${g.length}</span></h2><ul>${g.map(a=>`${rigaArt(a)}`).join("")}</ul></section>`}).join("")+
     occIn.map(o=>{const g=tutti.filter(a=>gruppoDi(a)===o.id).sort((x,y)=>repIdx(x.reparto)-repIdx(y.reparto)||x.nome.localeCompare(y.nome,"it"));
-      return`<section class="rep occRep"><h2><span style="font:inherit;color:inherit">${esc(o.icona)} ${esc(o.nome)}</span><span>${g.length}</span></h2><p class="occRepSub">${esc(dataTxt(o.data))} · ingredienti del menu</p><ul>${g.map(a=>rigaArt(a,piattiCon(o.id,a.nome))).join("")}</ul></section>`}).join("");
+      return`<section class="rep occRep"><h2><span style="font:inherit;color:inherit">${esc(o.icona)} ${esc(o.nome)}</span><span>${g.length}</span></h2><p class="occRepSub">${eSett(o)?"settimana tipo · ingredienti del giorno":esc(dataTxt(o.data))+" · ingredienti del menu"}</p><ul>${g.map(a=>rigaArt(a,piattiCon(o.id,a.nome))).join("")}</ul></section>`}).join("");
 }
 let scrivo="";  /* "tip" | "art": casella per un nuovo elemento aperta */
 const boxNuovo=ph=>`<form class="nuovoBox" id="nuovoBox" autocomplete="off"><input id="nuovoNome" placeholder="${esc(ph)}" maxlength="60"><button class="btn" type="submit">Salva</button></form>`;
@@ -863,7 +875,31 @@ const piattiOcc=oid=>S.piatti.filter(p=>p.occ===oid);
 function dataTxt(d){if(!d)return"senza data";const[y,m,g]=String(d).split("-").map(Number);if(!y||!m||!g)return String(d);
   return giornoTxt(new Date(y,m-1,g).getTime())+(y!==new Date().getFullYear()?" "+y:"")}
 
+/* ---------- Settimana tipo: 7 menu speciali «sett-1» (lunedì) … «sett-7» (domenica) ---------- */
+const GIORNI=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
+const PORTATE_SETT=["Primo","Secondo","Contorno","Frutta"];
+const eSett=o=>!!o&&/^sett-[1-7]$/.test(o.id);
+const giornoDi=o=>GIORNI[+o.id.slice(5)-1];
+const oggiN=()=>{const d=new Date().getDay();return d===0?7:d};
+function giorniSett(){                        /* crea i 7 giorni la prima volta che servono */
+  for(let i=1;i<=7;i++){const nome=(i===7?"Menu della ":"Menu del ")+GIORNI[i-1].toLowerCase(),o=occDi("sett-"+i);
+    if(!o){const n={id:"sett-"+i,nome,data:"",icona:"🗓",arch:false};S.occasioni.push(n);op("salvaOccasione",n)}
+    else if(o.nome!==nome){o.nome=nome;op("salvaOccasione",o)}}
+  return GIORNI.map((g,i)=>occDi("sett-"+(i+1)));
+}
+function renderSettimana(){
+  const gg=giorniSett(),oggi=oggiN();
+  $("#occDett").innerHTML=`<button class="indietro" id="settIndietro" type="button">‹ Menu</button>
+    <div class="otit"><h2>🗓 Settimana tipo</h2></div><p class="ingSub">Primo, secondo, contorno e frutta per ogni giorno. Tocca un giorno per scegliere i piatti.</p>`+
+    gg.map((o,i)=>{const pi=piattiOcc(o.id),c=contiOcc(o.id);
+      const righe=PORTATE_SETT.concat([...new Set(pi.map(p=>p.portata))].filter(x=>!PORTATE_SETT.includes(x)))
+        .map(port=>{const n=pi.filter(p=>p.portata===port).sort((x,y)=>x.id<y.id?-1:1).map(p=>p.nome);return n.length?`<div class="sr"><span>${esc(port)}</span>${esc(n.join(", "))}</div>`:""}).join("");
+      const bt=c.mancano?`<button type="button" class="settLista" data-crea="${o.id}">🛒 In lista</button>`:c.inLista?`<span class="settLista ok">✓ in lista</span>`:c.tot?`<span class="settLista ok">✓ preso</span>`:"";
+      return`<div class="settG${i+1===oggi?" oggi":""}" data-o="${o.id}"><div class="sgh"><b>${GIORNI[i]}${i+1===oggi?`<span class="oggiTag">OGGI</span>`:""}</b>${bt}</div>
+        ${righe||`<div class="sr vuoto">Nessun piatto: tocca per scegliere</div>`}</div>`}).join("");
+}
 function renderOcc(){
+  if(occSel==="SETT"&&!ingSel){$("#occLista").hidden=true;$("#occDett").hidden=false;return renderSettimana()}
   const o=occSel&&occDi(occSel);
   if(o&&ingSel&&piattoDi(ingSel)){$("#occLista").hidden=true;$("#occDett").hidden=false;return renderIngredienti(piattoDi(ingSel),o)}
   ingSel=null;
@@ -902,31 +938,44 @@ function creaLista(o){
     const ids=new Set(nuovi.map(a=>a.id));S.articoli=S.articoli.filter(a=>!ids.has(a.id));nuovi.forEach(a=>op("elimina",a.id));render();renderOcc()});
 }
 function renderElenco(){
-  const att=S.occasioni.filter(o=>!o.arch).sort((a,b)=>(a.data||"9999").localeCompare(b.data||"9999"));
-  const arc=S.occasioni.filter(o=>o.arch).sort((a,b)=>(b.data||"").localeCompare(a.data||""));
-  $("#occLista").innerHTML=`<button class="nuovaOcc" id="occNuova" type="button">+ Nuovo menu</button>`+
+  const feste=S.occasioni.filter(o=>!eSett(o));
+  const att=feste.filter(o=>!o.arch).sort((a,b)=>(a.data||"9999").localeCompare(b.data||"9999"));
+  const arc=feste.filter(o=>o.arch).sort((a,b)=>(b.data||"").localeCompare(a.data||""));
+  const gs=S.occasioni.filter(eSett),np=gs.reduce((n,o)=>n+piattiOcc(o.id).length,0),oggi=occDi("sett-"+oggiN());
+  const oggiTxt=oggi?piattiOcc(oggi.id).sort((x,y)=>PORTATE_SETT.indexOf(x.portata)-PORTATE_SETT.indexOf(y.portata)).map(p=>p.nome).slice(0,3).join(", "):"";
+  $("#occLista").innerHTML=`<div class="occBox settBox"><button class="occ" type="button" id="apriSett"><span class="e">🗓</span><span><b>Settimana tipo</b>
+      <small>${np?`${np} piatt${np===1?"o":"i"} nella settimana`:"Il menu di ogni giorno: primo, secondo, contorno, frutta"}</small>
+      ${oggiTxt?`<small class="ingCnt">Oggi, ${esc(GIORNI[oggiN()-1].toLowerCase())}: ${esc(oggiTxt)}</small>`:""}</span><span class="pc">›</span></button></div>`+
+    `<button class="nuovaOcc" id="occNuova" type="button">+ Nuovo menu</button>`+
     (att.length?`<div class="sez">In programma</div>`+att.map(schedaOcc).join(""):`<div class="empty">Nessun menu in programma.<br>Crea il menu di un pranzo, una cena o una festa, portata per portata.</div>`)+
     (arc.length?`<div class="sez">Conclusi · si possono duplicare</div>`+arc.map(schedaOcc).join(""):"");
 }
 const formPiatto=port=>`<form class="nuovoPiatto" data-port="${esc(port)}" autocomplete="off"><input placeholder="Piatto in ${esc(port)}, es. ${port==="Antipasti"?"Tramezzini":port==="Dolci"?"Tiramisù":"Lasagne"}" maxlength="60"><button class="btn" type="submit">Aggiungi</button></form>`;
 function renderDettaglio(o){
-  const pi=piattiOcc(o.id);
-  let h=`<button class="indietro" id="occIndietro" type="button">‹ Menu</button>
+  const pi=piattiOcc(o.id),sett=eSett(o);
+  if(sett)occMod=false;
+  let h=sett?`<button class="indietro" id="occIndietro" type="button">‹ Settimana tipo</button>
+    <div class="otit"><h2>${esc(giornoDi(o))}</h2>${+o.id.slice(5)===oggiN()?`<span class="oggiTag">OGGI</span>`:""}</div>
+    ${bottoneLista(o,contiOcc(o.id)).replace("Crea lista spesa",`Metti in lista «${esc(o.nome)}»`)}`
+   :`<button class="indietro" id="occIndietro" type="button">‹ Menu</button>
     <div class="otit"><h2>${esc(o.icona)} ${esc(o.nome)}</h2><span>${esc(dataTxt(o.data))}${o.arch?" · concluso":""}</span></div>
     <div class="oazioni"><button id="occModBtn" type="button" aria-pressed="${occMod}">${occMod?"Fatto":"Modifica menu"}</button></div>
     ${occMod?"":bottoneLista(o,contiOcc(o.id))}`;
   if(occMod)h+=`<div class="oazioni"><button id="occEdit" type="button">✎ Nome, data, icona</button><button id="occDup" type="button">⧉ Duplica</button>
       <button id="occArch" type="button">${o.arch?"↺ Riapri":"✓ Concludi"}</button>
       <button class="rosso" id="occDel" type="button">${occConfermaDel===o.id?"Tocca di nuovo per eliminare":"🗑 Elimina menu"}</button></div>`;
-  const usate=PORTATE.filter(x=>pi.some(p=>p.portata===x)).concat([...new Set(pi.map(p=>p.portata))].filter(x=>!PORTATE.includes(x)));
+  const elenco=sett?PORTATE_SETT:PORTATE;
+  const usate=sett?PORTATE_SETT.concat([...new Set(pi.map(p=>p.portata))].filter(x=>!PORTATE_SETT.includes(x)))    /* nel giorno le 4 portate ci sono sempre */
+    :PORTATE.filter(x=>pi.some(p=>p.portata===x)).concat([...new Set(pi.map(p=>p.portata))].filter(x=>!PORTATE.includes(x)));
   for(const port of usate){
     const pp=pi.filter(p=>p.portata===port).sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);   /* ordine di inserimento (l'id comincia con l'ora) */
+    if(sett&&!pp.length){h+=`<div class="port"><h3>${esc(port)}${port==="Contorno"?"<span>facoltativo</span>":""}</h3>`+(nuovoPiattoIn===port?formPiatto(port):`<button type="button" class="vuotoP" data-np="${esc(port)}">+ scegli ${port==="Frutta"?"la frutta":"il "+esc(port.toLowerCase())}</button>`)+`</div>`;continue}
     h+=`<div class="port"><h3>${esc(port)}<span>${pp.length} piatt${pp.length===1?"o":"i"}</span></h3><ul class="menu">`+
       pp.map(p=>`<li data-p="${esc(p.id)}"><span>${esc(p.nome)}</span><button type="button" class="ingBtn" data-ing="${esc(p.id)}">Ingredienti${p.voci.length?`<b>${p.voci.length}</b>`:""}</button><button type="button" class="del" data-delp="${esc(p.id)}" aria-label="Elimina ${esc(p.nome)}" title="Elimina piatto">×</button></li>`).join("")+
       `</ul>`+(nuovoPiattoIn===port?formPiatto(port):`<button type="button" class="altroP" data-np="${esc(port)}">+ altro piatto in ${esc(port)}</button>`)+`</div>`;
   }
   if(nuovoPiattoIn&&!usate.includes(nuovoPiattoIn))h+=`<div class="port"><h3>${esc(nuovoPiattoIn)}</h3>${formPiatto(nuovoPiattoIn)}</div>`;
-  const libere=PORTATE.filter(x=>!usate.includes(x)&&x!==nuovoPiattoIn);
+  const libere=elenco.filter(x=>!usate.includes(x)&&x!==nuovoPiattoIn);
   if(libere.length)h+=`<div class="piu">${pi.length?"Aggiungi una portata:":"Scegli la prima portata:"} ${libere.map(x=>`<button type="button" data-np="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
   $("#occDett").innerHTML=h;
 }
@@ -934,13 +983,19 @@ function renderDettaglio(o){
 /* ---------- azioni sulle occasioni ---------- */
 $("#occLista").addEventListener("click",e=>{
   if(e.target.closest("#occNuova"))return apriOccBox(null);
+  if(e.target.closest("#apriSett")){occSel="SETT";occMod=false;nuovoPiattoIn="";renderOcc();window.scrollTo(0,0);return}
   const cl=e.target.closest("[data-crea]");if(cl){const o=occDi(cl.dataset.crea);if(o)creaLista(o);return}
   const b=e.target.closest("[data-o]");if(b){occSel=b.dataset.o;occMod=false;nuovoPiattoIn="";renderOcc();window.scrollTo(0,0)}
 });
 $("#occDett").addEventListener("click",e=>{
-  const o=occDi(occSel);if(!o)return;const t=e.target;
+  const t=e.target;
+  if(occSel==="SETT"&&!ingSel){                     /* vista della settimana */
+    if(t.closest("#settIndietro")){occSel=null;nuovoPiattoIn="";renderOcc();window.scrollTo(0,0);return}
+    const cr=t.closest("[data-crea]");if(cr){const g=occDi(cr.dataset.crea);if(g)creaLista(g);return}
+    const g=t.closest("[data-o]");if(g){occSel=g.dataset.o;nuovoPiattoIn="";renderOcc();window.scrollTo(0,0)}return}
+  const o=occDi(occSel);if(!o)return;
   if(ingSel)return clickIngredienti(e);
-  if(t.closest("#occIndietro")){occSel=null;occMod=false;nuovoPiattoIn="";renderOcc();return}
+  if(t.closest("#occIndietro")){occSel=eSett(o)?"SETT":null;occMod=false;nuovoPiattoIn="";renderOcc();window.scrollTo(0,0);return}
   const cl=t.closest("[data-crea]");if(cl)return creaLista(o);
   if(t.closest("#occModBtn")){occMod=!occMod;occConfermaDel=null;renderOcc();return}
   if(t.closest("#occEdit"))return apriOccBox(o);
