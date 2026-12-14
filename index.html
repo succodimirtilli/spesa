@@ -384,7 +384,7 @@ setTimeout(()=>{
 /* L'URL dello script sta nel file config.js: index.html non va più modificato. */
 const URL_SCRIPT = (typeof window.URL_SCRIPT === "string" ? window.URL_SCRIPT : "").trim();
 {
-const ICONE={"Frutta":"🍎","Verdura":"🥦","Carne":"🥩","Pesce":"🐟","Salumi e formaggi":"🧀","Latte, uova e frigo":"🥛","Pane e colazione":"🥖","Pasta, riso e dispensa":"🍝","Surgelati":"🧊","Bevande":"💧","Casa e pulizia":"🧽","Igiene personale":"🧴","Profumeria":"💄","Altro":"🛒",
+const ICONE={"Frutta":"🍎","Verdura":"🥦","Carne":"🥩","Pesce":"🐟","Salumi e formaggi":"🧀","Latte, uova e frigo":"🥛","Pane e colazione":"🥖","Pasta, riso e dispensa":"🍝","Surgelati":"🧊","Bevande":"💧","Casa e pulizia":"🧽","Igiene personale":"🧴","Profumeria":"💄","Spezie e aromi":"🌶️","Bio e senza glutine":"🌾","Casa e varie":"🔧","Animali":"🐾","Altro":"🛒",
   /* Farmacia: casetta con croce verde */
   "Farmacia":'<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 14v13h18V14" fill="#fff" stroke="#5f6d62" stroke-width="2.4" stroke-linejoin="round"/><path d="M3.5 15.5 16 4.5l12.5 11" fill="none" stroke="#5f6d62" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 13.5h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#22a046"/></svg>'};
 const ico=c=>ICONE[c]||"🛒";   /* valori fissi del programma, non dati dal foglio */
