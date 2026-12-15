@@ -89,6 +89,14 @@ ul{list-style:none;margin:0;padding:0}
 li.it{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;padding-left:4px;align-items:center;gap:6px;border-bottom:1px dashed var(--line);min-height:54px}
 .nm{font-size:17px;overflow-wrap:anywhere;padding:6px 0}
 .nm small{color:var(--mute);font-size:14px;margin-left:6px}
+.nm .sv{color:var(--mute);font-size:14px;font-weight:400}
+body.spesa .nm .sv{font-size:16px}
+.catHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.catHead .bc{margin-bottom:0;flex:0 0 auto}
+#cerca{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.trov h3{font-size:15px;margin:14px 0 6px;display:flex;align-items:center;gap:6px}
+.trov .tp{display:block;border:0;background:none;padding:2px 0;margin:6px 0 4px;color:var(--green);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.trov .ch mark{background:#ffe58a;color:inherit;border-radius:3px}
 .del{width:48px;height:48px;border:0;background:none;color:var(--red);font-size:28px;line-height:1;border-radius:10px}
 .del:active,.acq:active{background:var(--soft)}
 .acq{width:48px;height:48px;border:0;background:none;color:var(--green);border-radius:10px;display:grid;place-items:center}
@@ -288,7 +296,7 @@ body.spesa .nm .tag{font-size:15px}
     </div>
     <div class="vista" id="vista" role="group" aria-label="Come vedere il catalogo"><button type="button" data-v="cat" aria-pressed="true">Per categorie</button><button type="button" data-v="az" aria-pressed="false">A–Z, tutti gli articoli</button></div>
     <div class="cat" style="margin-top:4px">
-      <div class="bc" id="bc"></div>
+      <div class="catHead"><div class="bc" id="bc"></div><input id="cerca" type="search" placeholder="Cerca articolo…" autocomplete="off" enterkeyhint="search" aria-label="Cerca un articolo nel catalogo"></div>
       <div id="catBody"></div>
     </div>
   </section>
@@ -511,11 +519,16 @@ function render(){
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-  $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
+  const RELEASE="2.0";   /* da aggiornare a ogni rilascio */
+$("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=!!URL_SCRIPT;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
 }
-const rigaArt=(a,nota)=>`<li class="it" data-id="${esc(a.id)}"><div class="nm" data-a="ed">${esc(a.nome)}${a.qta?`<small>${esc(a.qta)}</small>`:""}${nota?`<span class="tag">${esc(nota)}</span>`:""}</div><button class="acq" data-a="ok" aria-label="Acquistato ${esc(a.nome)}" title="Acquistato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="del" data-a="del" aria-label="Elimina ${esc(a.nome)}" title="Elimina dalla lista">×</button></li>`;
+/* sottovoce del catalogo a cui appartiene l'articolo (prima nella sua categoria) */
+function sottovoce(a){const k=chiave(a.nome);let alt="";
+  for(const r of S.catalogo)if(chiave(r[2])===k){if(r[0]===a.reparto)return r[1];if(!alt)alt=r[1]}
+  return alt}
+const rigaArt=(a,nota)=>`<li class="it" data-id="${esc(a.id)}"><div class="nm">${esc(a.nome)}${(sv=>sv?` <span class="sv">(${esc(sv)})</span>`:"")(sottovoce(a))}${a.qta?`<small>${esc(a.qta)}</small>`:""}${nota?`<span class="tag">${esc(nota)}</span>`:""}</div><button class="acq" data-a="ok" aria-label="Acquistato ${esc(a.nome)}" title="Acquistato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="del" data-a="del" aria-label="Elimina ${esc(a.nome)}" title="Elimina dalla lista">×</button></li>`;
 function renderLista(){
   const tutti=S.articoli.filter(a=>!a.preso),A=tutti.filter(a=>!gruppoDi(a));
   const ordine=o=>eSett(o)?"zz"+o.id:(o.data||"9999");
@@ -531,6 +544,7 @@ const boxNuovo=ph=>`<form class="nuovoBox" id="nuovoBox" autocomplete="off"><inp
 const chip=(nome,cat)=>`<button class="ch${aperto(nome)?" on":""}" data-n="${esc(nome)}" data-c="${esc(cat)}">${esc(nome)}</button>`;
 let vistaCat="cat";try{vistaCat=localStorage.getItem("spesa.vista")==="az"?"az":"cat"}catch(e){}
 function renderAZ(){
+  $("#cerca").hidden=true;
   $("#bc").innerHTML=`<b>Tutti gli articoli</b>`;
   const tutti=new Map();
   for(const r of S.catalogo){const k=chiave(r[2]);if(!tutti.has(k))tutti.set(k,[r[2],r[0]])}
@@ -544,9 +558,28 @@ function renderAZ(){
 }
 $("#vista").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;vistaCat=b.dataset.v;try{localStorage.setItem("spesa.vista",vistaCat)}catch(x){}
   path=[];gestione=false;scrivo="";renderCatalogo()});
+/* ricerca: articoli che contengono il testo, raggruppati per voce › sottovoce (senza accenti né maiuscole) */
+const piano=x=>chiave(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function renderCerca(q){
+  $("#bc").innerHTML=`<b>Catalogo</b>`;
+  const p=piano(q),gr=new Map();
+  for(const r of S.catalogo){const i=piano(r[2]).indexOf(p);if(i<0)continue;
+    if(!gr.has(r[0]))gr.set(r[0],new Map());const m=gr.get(r[0]);if(!m.has(r[1]))m.set(r[1],[]);m.get(r[1]).push([r[2],i])}
+  const evid=(n,i)=>esc(n.slice(0,i))+"<mark>"+esc(n.slice(i,i+q.length))+"</mark>"+esc(n.slice(i+q.length));
+  const cats=REP.filter(x=>gr.has(x));
+  $("#catBody").innerHTML=cats.length?`<div class="trov">`+cats.map(c=>`<h3>${ico(c)} ${esc(c)}</h3>`+
+    [...gr.get(c)].map(([t,L])=>`<button type="button" class="tp" data-vai="${esc(c)}" data-sub="${esc(t)}">${esc(t)} ›</button><div class="chips">`+
+      L.map(([n,i])=>`<button class="ch${aperto(n)?" on":""}" data-n="${esc(n)}" data-c="${esc(c)}">${evid(n,i)}</button>`).join("")+`</div>`).join("")).join("")+`</div>`
+    :`<div class="empty">Nessun articolo contiene «${esc(q)}».<br><button class="btn" type="button" id="cercaNuovo" style="margin-top:12px">+ Aggiungi «${esc(q.charAt(0).toUpperCase()+q.slice(1))}»</button></div>`;
+}
+$("#cerca").addEventListener("input",renderCatalogo);
+$("#cerca").addEventListener("keydown",e=>{if(e.key==="Enter")$("#cerca").blur()});
 function renderCatalogo(){
   document.querySelectorAll("#vista [data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===vistaCat));
   if(vistaCat==="az")return renderAZ();
+  const q=$("#cerca").value.trim();
+  $("#cerca").hidden=!!path.length;
+  if(q&&!path.length)return renderCerca(q);
   const[c,t]=path;
   let bc=path.length?`<button data-p="0">Catalogo</button>`:`<b>Catalogo</b>`;
   if(c)bc+=t?` <span>›</span> <button data-p="1">${esc(c)}</button> <span>›</span> <b>${esc(t)}</b>`:` <span>›</span> <b>${esc(c)}</b>`;
@@ -614,6 +647,9 @@ function suChip(e){
 }
 $("#catBody").addEventListener("click",e=>{
   const le=e.target.closest("[data-l]");if(le){const d=$("#lett-"+(le.dataset.l==="#"?"num":le.dataset.l));if(d)d.scrollIntoView({block:"start"});return}
+  const tv=e.target.closest("[data-vai]");
+  if(tv){path=[tv.dataset.vai,tv.dataset.sub];$("#cerca").value="";gestione=false;scrivo="";renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
+  if(e.target.closest("#cercaNuovo")){const q=$("#cerca").value.trim();$("#cerca").value="";renderCatalogo();if(q)chiediCategoria([q.charAt(0).toUpperCase()+q.slice(1)]);return}
   const g=e.target.closest("[data-go]");
   if(g){path.push(g.dataset.go);gestione=false;scrivo="";renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
   if(e.target.closest("#gest")){gestione=!gestione;scrivo="";renderCatalogo();return}
@@ -666,19 +702,11 @@ let undo=null,tT;
 function toast(m,u){$("#tMsg").textContent=m;undo=u||null;$("#tUndo").hidden=!u;$("#toast").classList.add("on");clearTimeout(tT);tT=setTimeout(()=>$("#toast").classList.remove("on"),4500)}
 $("#tUndo").addEventListener("click",()=>{if(undo)undo();undo=null;$("#toast").classList.remove("on")});
 
-/* lista: × = preso, tocco sul nome = modifica */
+/* lista: ✓ = acquistato, × = elimina (il nome non si modifica) */
 $("#list").addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const li=b.closest("li");const a=S.articoli.find(x=>x.id===li.dataset.id);if(!a)return;
   if(b.dataset.a==="ok"){vibra();compra(a)}                 /* ✓ acquistato: va nello storico */
   if(b.dataset.a==="del"){vibra();togli(a,`Eliminato “${a.nome}”`)}   /* × elimina: nessuna traccia nello storico */
-  if(b.dataset.a==="ed"&&!li.querySelector(".edit")){
-    const inp=document.createElement("input");inp.className="edit";inp.value=a.nome+(a.qta?" | "+a.qta:"");inp.setAttribute("aria-label","Modifica: nome | quantità");
-    b.replaceWith(inp);inp.focus();let fatto=false;
-    const chiudi=ok=>{if(fatto)return;fatto=true;const[n,qt]=inp.value.split("|").map(s=>s.trim());
-      if(ok&&n&&(n!==a.nome||(qt||"")!==a.qta)){a.nome=n;a.qta=qt||"";render();op("aggiorna",a.id,{nome:a.nome,qta:a.qta})}else render()};
-    inp.addEventListener("keydown",k=>{if(k.key==="Enter")chiudi(true);if(k.key==="Escape")chiudi(false)});
-    inp.addEventListener("blur",()=>chiudi(true));
-  }
 });
 $("#refresh").addEventListener("click",()=>{if(!inVolo&&(ultimoErrore||intoppo))toast("Ultimo tentativo: "+(ultimoErrore||intoppo)+". Riprovo ora…");sincronizza()});
 
