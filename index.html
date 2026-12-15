@@ -96,7 +96,7 @@ body.spesa .nm .sv{font-size:16px}
 #cerca{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
 .trov h3{font-size:15px;margin:14px 0 6px;display:flex;align-items:center;gap:6px}
 .trov .tp{display:block;border:0;background:none;padding:2px 0;margin:6px 0 4px;color:var(--green);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.trov .ch mark{background:#ffe58a;color:inherit;border-radius:3px}
+.trov .ch mark{background:none;color:inherit;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .del{width:48px;height:48px;border:0;background:none;color:var(--red);font-size:28px;line-height:1;border-radius:10px}
 .del:active,.acq:active{background:var(--soft)}
 .acq{width:48px;height:48px;border:0;background:none;color:var(--green);border-radius:10px;display:grid;place-items:center}
@@ -519,7 +519,7 @@ function render(){
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-  const RELEASE="2.0";   /* da aggiornare a ogni rilascio */
+  const RELEASE="2.1";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=!!URL_SCRIPT;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
