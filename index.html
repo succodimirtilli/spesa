@@ -93,7 +93,7 @@ li.it{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;padding-left:4p
 body.spesa .nm .sv{font-size:16px}
 .catHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .catHead .bc{margin-bottom:0;flex:0 0 auto}
-#cerca{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+#catCerca{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
 .trov h3{font-size:15px;margin:14px 0 6px;display:flex;align-items:center;gap:6px}
 .trov .tp{display:block;border:0;background:none;padding:2px 0;margin:6px 0 4px;color:var(--green);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .trov .ch mark{background:none;color:inherit;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
@@ -296,7 +296,7 @@ body.spesa .nm .tag{font-size:15px}
     </div>
     <div class="vista" id="vista" role="group" aria-label="Come vedere il catalogo"><button type="button" data-v="cat" aria-pressed="true">Per categorie</button><button type="button" data-v="az" aria-pressed="false">A–Z, tutti gli articoli</button></div>
     <div class="cat" style="margin-top:4px">
-      <div class="catHead"><div class="bc" id="bc"></div><input id="cerca" type="search" placeholder="Cerca articolo…" autocomplete="off" enterkeyhint="search" aria-label="Cerca un articolo nel catalogo"></div>
+      <div class="catHead"><div class="bc" id="bc"></div><input id="catCerca" type="search" placeholder="Cerca articolo…" autocomplete="off" enterkeyhint="search" aria-label="Cerca un articolo nel catalogo"></div>
       <div id="catBody"></div>
     </div>
   </section>
@@ -519,7 +519,7 @@ function render(){
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-  const RELEASE="2.1";   /* da aggiornare a ogni rilascio */
+  const RELEASE="2.2";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=!!URL_SCRIPT;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -544,7 +544,7 @@ const boxNuovo=ph=>`<form class="nuovoBox" id="nuovoBox" autocomplete="off"><inp
 const chip=(nome,cat)=>`<button class="ch${aperto(nome)?" on":""}" data-n="${esc(nome)}" data-c="${esc(cat)}">${esc(nome)}</button>`;
 let vistaCat="cat";try{vistaCat=localStorage.getItem("spesa.vista")==="az"?"az":"cat"}catch(e){}
 function renderAZ(){
-  $("#cerca").hidden=true;
+  $("#catCerca").hidden=true;
   $("#bc").innerHTML=`<b>Tutti gli articoli</b>`;
   const tutti=new Map();
   for(const r of S.catalogo){const k=chiave(r[2]);if(!tutti.has(k))tutti.set(k,[r[2],r[0]])}
@@ -572,13 +572,13 @@ function renderCerca(q){
       L.map(([n,i])=>`<button class="ch${aperto(n)?" on":""}" data-n="${esc(n)}" data-c="${esc(c)}">${evid(n,i)}</button>`).join("")+`</div>`).join("")).join("")+`</div>`
     :`<div class="empty">Nessun articolo contiene «${esc(q)}».<br><button class="btn" type="button" id="cercaNuovo" style="margin-top:12px">+ Aggiungi «${esc(q.charAt(0).toUpperCase()+q.slice(1))}»</button></div>`;
 }
-$("#cerca").addEventListener("input",renderCatalogo);
-$("#cerca").addEventListener("keydown",e=>{if(e.key==="Enter")$("#cerca").blur()});
+$("#catCerca").addEventListener("input",renderCatalogo);
+$("#catCerca").addEventListener("keydown",e=>{if(e.key==="Enter")$("#catCerca").blur()});
 function renderCatalogo(){
   document.querySelectorAll("#vista [data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===vistaCat));
   if(vistaCat==="az")return renderAZ();
-  const q=$("#cerca").value.trim();
-  $("#cerca").hidden=!!path.length;
+  const q=$("#catCerca").value.trim();
+  $("#catCerca").hidden=!!path.length;
   if(q&&!path.length)return renderCerca(q);
   const[c,t]=path;
   let bc=path.length?`<button data-p="0">Catalogo</button>`:`<b>Catalogo</b>`;
@@ -648,8 +648,8 @@ function suChip(e){
 $("#catBody").addEventListener("click",e=>{
   const le=e.target.closest("[data-l]");if(le){const d=$("#lett-"+(le.dataset.l==="#"?"num":le.dataset.l));if(d)d.scrollIntoView({block:"start"});return}
   const tv=e.target.closest("[data-vai]");
-  if(tv){path=[tv.dataset.vai,tv.dataset.sub];$("#cerca").value="";gestione=false;scrivo="";renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
-  if(e.target.closest("#cercaNuovo")){const q=$("#cerca").value.trim();$("#cerca").value="";renderCatalogo();if(q)chiediCategoria([q.charAt(0).toUpperCase()+q.slice(1)]);return}
+  if(tv){path=[tv.dataset.vai,tv.dataset.sub];$("#catCerca").value="";gestione=false;scrivo="";renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
+  if(e.target.closest("#cercaNuovo")){const q=$("#catCerca").value.trim();$("#catCerca").value="";renderCatalogo();if(q)chiediCategoria([q.charAt(0).toUpperCase()+q.slice(1)]);return}
   const g=e.target.closest("[data-go]");
   if(g){path.push(g.dataset.go);gestione=false;scrivo="";renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
   if(e.target.closest("#gest")){gestione=!gestione;scrivo="";renderCatalogo();return}
@@ -1141,9 +1141,12 @@ async function caricaStorico(){
   if(caricando||!PIN||!URL_SCRIPT||!navigator.onLine)return;
   caricando=true;
   try{
-    const r=await fetch(URL_SCRIPT+"?api=storico&pin="+encodeURIComponent(PIN)+"&t="+Date.now());
+    /* versione già nota (al massimo di 24 ore fa): se lo storico sul foglio non è cambiato non riscarico nulla */
+    let nota={};try{nota=JSON.parse(localStorage.getItem("spesa.stoVer:"+PIN)||"{}")}catch(e){}
+    const ver=nota.v&&Date.now()-nota.t<864e5?"&ver="+encodeURIComponent(nota.v):"";
+    const r=await fetch(URL_SCRIPT+"?api=storico&pin="+encodeURIComponent(PIN)+ver+"&t="+Date.now());
     const j=await r.json();
-    if(j.acquisti){
+    if(j.acquisti){try{localStorage.setItem("spesa.stoVer:"+PIN,JSON.stringify({v:j.ver,t:Date.now()}))}catch(e){}
       const inAttesa=new Set(Q.filter(o=>o.fn==="compra"||o.fn==="ripristinaAcquisto").map(o=>String(o.fn==="compra"?o.args[0]:o.args[0][0])));   /* non ancora sul foglio */
       const annullati=new Set(Q.filter(o=>o.fn==="annullaCompra"||o.fn==="eliminaAcquisto").map(o=>String(o.args[0])));
       H=j.acquisti.filter(x=>!annullati.has(x[0])).concat(H.filter(x=>inAttesa.has(String(x[0]))&&!j.acquisti.some(y=>y[0]===x[0])));
@@ -1169,10 +1172,18 @@ function renderStorico(){
     :`<div class="vuoto">Nessun acquisto in questo mese. Gli acquisti si registrano quando tocchi × nella Lista.</div>`;
   renderUltime();
   /* giorno per giorno, dal più recente */
-  const perG={};M.forEach(x=>{const k=giornoKey(x[1]);(perG[k]=perG[k]||[]).push(x)});
-  $("#giorni").innerHTML=Object.keys(perG).sort().reverse().map((k,i)=>{const L=perG[k].sort((a,b)=>a[1]-b[1]);
-    return`<details class="giorno"${i===0?" open":""}><summary><b>${giornoTxt(L[0][1])}</b><span>${L.length} articol${L.length===1?"o":"i"}</span></summary><div class="chips${stoMod?" gest":""}">${L.map(x=>`<button class="pz" data-id="${esc(x[0])}" data-n="${esc(x[2])}">${stoMod?"× ":""}${esc(x[2])}${x[3]?" · "+esc(x[3]):""}</button>`).join("")}</div></details>`}).join("")||`<div class="vuoto">—</div>`;
+  /* giorno per giorno: solo l'elenco delle giornate; il dettaglio si compone quando ne apri una */
+  const perG={};M.forEach(x=>{const k=giornoKey(x[1]);(perG[k]=perG[k]||0,perG[k]++)});
+  $("#giorni").innerHTML=Object.keys(perG).sort().reverse().map(k=>{const n=perG[k];
+    return`<details class="giorno" data-g="${k}"${gAperti.has(k)?" open":""}><summary><b>${giornoTxt(new Date(k+"T12:00").getTime())}</b><span>${n} articol${n===1?"o":"i"}</span></summary><div class="chips${stoMod?" gest":""}">${gAperti.has(k)?dettaglioGiorno(k):""}</div></details>`}).join("")||`<div class="vuoto">—</div>`;
 }
+const gAperti=new Set();
+function dettaglioGiorno(k){
+  return H.filter(x=>giornoKey(x[1])===k).sort((a,b)=>a[1]-b[1])
+    .map(x=>`<button class="pz" data-id="${esc(x[0])}" data-n="${esc(x[2])}">${stoMod?"× ":""}${esc(x[2])}${x[3]?" · "+esc(x[3]):""}</button>`).join("");
+}
+$("#giorni").addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-g]"))return;
+  const k=d.dataset.g;if(d.open){gAperti.add(k);d.querySelector(".chips").innerHTML=dettaglioGiorno(k)}else{gAperti.delete(k);d.querySelector(".chips").innerHTML=""}},true);
 function renderUltime(){
   const k=chiave($("#cerca").value);
   if(k.length<2){$("#ultime").innerHTML="";return}
@@ -1185,15 +1196,12 @@ $("#mPrev").addEventListener("click",()=>{meseSel--;renderStorico()});
 $("#mNext").addEventListener("click",()=>{meseSel++;renderStorico()});
 $("#cerca").addEventListener("input",renderUltime);
 let stoMod=false;
-$("#stoMod").addEventListener("click",e=>{stoMod=!stoMod;e.currentTarget.setAttribute("aria-pressed",stoMod);e.currentTarget.textContent=stoMod?"Fatto":"Modifica";$("#stoModNota").hidden=!stoMod;
-  const aperti=[...document.querySelectorAll("#giorni details[open] summary b")].map(x=>x.textContent);renderStorico();
-  document.querySelectorAll("#giorni details").forEach(d=>{d.open=aperti.includes(d.querySelector("summary b").textContent)})});
+$("#stoMod").addEventListener("click",e=>{stoMod=!stoMod;e.currentTarget.setAttribute("aria-pressed",stoMod);e.currentTarget.textContent=stoMod?"Fatto":"Modifica";$("#stoModNota").hidden=!stoMod;renderStorico()});
 $("#giorni").addEventListener("click",e=>{const b=e.target.closest(".pz");if(!b)return;
   if(stoMod){const x=H.find(y=>y[0]===b.dataset.id);if(!x)return;
-    const aperto=b.closest("details");H=H.filter(y=>y!==x);salvaStorico();renderStorico();riapri(aperto);op("eliminaAcquisto",x[0]);
+    H=H.filter(y=>y!==x);salvaStorico();renderStorico();op("eliminaAcquisto",x[0]);
     toast(`Eliminato dallo storico “${x[2]}”`,()=>{H.push(x);salvaStorico();renderStorico();op("ripristinaAcquisto",x)});return}
   $("#cerca").value=b.dataset.n;renderUltime();$("#cerca").scrollIntoView({block:"center"})});
-function riapri(d){if(!d)return;const t=d.querySelector("summary b").textContent;document.querySelectorAll("#giorni details").forEach(x=>{x.open=x.querySelector("summary b").textContent===t})}
 
 /* ---------- accesso con PIN ---------- */
 let nuovo=false;
@@ -1236,7 +1244,7 @@ async function entra(pin,st){
   let cp=null;try{cp=JSON.parse(localStorage.getItem("spesa.copia:"+PIN))}catch(e){}
   if(cp&&cp.S&&cp.S.articoli&&cp.t>qi.t){S=cp.S;Q=Array.isArray(cp.Q)?cp.Q:[]}      /* la copia istantanea è più recente */
   else{if(loc&&loc.articoli)S=loc;Q=qi.q}
-  H=Array.isArray(hs)?hs:[];meseSel=null;$("#cerca").value="";
+  H=Array.isArray(hs)?hs:[];meseSel=null;gAperti.clear();$("#cerca").value="";$("#catCerca").value="";
   $("#login").hidden=true;$("#app").hidden=false;path=[];
   if(st&&!Q.length)applica(st);else{aggiornaReparti();render()}
   sync();sincronizza(!!st);           /* se ho appena ricevuto lo stato dal foglio, invio solo l'eventuale coda */
