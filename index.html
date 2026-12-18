@@ -148,6 +148,15 @@ body.spesa .rep h2{font-size:23px}
 .modale h2{font-size:22px;margin-bottom:6px}
 .modale .riga{display:flex;gap:8px;margin-top:10px}
 .modale input,.modale select{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+.mailBtn{width:100%;min-height:48px;margin:12px 0 4px;border:1px solid var(--green);background:var(--card);color:var(--green);border-radius:12px;font-weight:700;font-size:16px}
+.mailBtn:disabled{opacity:.45}
+.mailErr{color:var(--red);font-weight:600;min-height:0;margin:8px 0 0}
+.mailErr:empty{display:none}
+.mailAz{display:flex;gap:8px;margin-top:12px}
+.mailAz button{flex:1;min-height:50px;border-radius:12px;font-weight:700;font-size:16px;border:0;background:var(--green);color:var(--onGreen)}
+.mailAz button.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.mailAz button.rosso{background:var(--red);color:#fff}
+.mailAz button:disabled{opacity:.6}
 .modale .chiudi{width:100%;margin-top:12px;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600}
 .video{position:relative;width:min(100%,62vh);margin:0 auto;aspect-ratio:1/1;background:#000;border-radius:14px;overflow:hidden}
 .video video{width:100%;height:100%;object-fit:cover}
@@ -312,6 +321,7 @@ body.spesa .nm .tag{font-size:15px}
     <div class="mese"><button id="mPrev" aria-label="Mese precedente">‹</button><b id="mTit"></b><button id="mNext" aria-label="Mese successivo">›</button></div>
     <div class="kpi" id="kpi"></div>
     <div class="bars" id="bars"></div>
+    <button class="mailBtn" id="mailBtn" type="button">📧 Inviami storico mese</button>
     <div class="sez">Ultime 5 volte che ho comprato…</div>
     <input class="cerca" id="cerca" type="search" placeholder="🔍 Scrivi un articolo, es. latte" autocomplete="off">
     <div id="ultime"></div>
@@ -323,6 +333,16 @@ body.spesa .nm .tag{font-size:15px}
   <div class="foot" id="foot"></div>
   </div>
 </div>
+
+<!-- invio dello storico del mese per e-mail, con conferma e poi eventuale eliminazione -->
+<div class="modale" id="mailBox" hidden><div>
+  <h2 id="mailTit">Inviami storico mese</h2>
+  <p class="nota" id="mailNota"></p>
+  <div id="mailPasso1"><form class="riga" id="mailForm" autocomplete="on"><input id="mailInd" type="email" inputmode="email" autocomplete="email" placeholder="nome@esempio.it" maxlength="100" required></form></div>
+  <p class="mailErr" id="mailErr" role="alert"></p>
+  <div class="mailAz" id="mailAz"></div>
+  <button class="chiudi" id="mailChiudi" type="button">Annulla</button>
+</div></div>
 
 <!-- articolo detto a voce che non è nel catalogo: in quale categoria? -->
 <div class="modale" id="catAskBox" hidden><div>
@@ -519,7 +539,7 @@ function render(){
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-  const RELEASE="2.2";   /* da aggiornare a ogni rilascio */
+  const RELEASE="2.3";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=!!URL_SCRIPT;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -1164,6 +1184,7 @@ function renderStorico(){
   const M=H.filter(x=>chiaveMese(new Date(x[1]))===km);
   const giorni=new Set(M.map(x=>giornoKey(x[1])));
   const diversi=new Set(M.map(x=>chiave(x[2])));
+  $("#mailBtn").disabled=!M.length;
   $("#kpi").innerHTML=`<div><b>${M.length}</b>articoli</div><div><b>${giorni.size}</b>giorni di spesa</div><div><b>${diversi.size}</b>prodotti diversi</div>`;
   /* per categoria */
   const perCat={};M.forEach(x=>{perCat[x[4]]=(perCat[x[4]]||0)+1});
@@ -1192,6 +1213,51 @@ function renderUltime(){
   $("#ultime").innerHTML=prod.length?prod.map(p=>`<div class="ult"><b>${esc(p.nome)}</b>${p.v.sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>`<div class="r"><span>${giornoTxt(x[1])} ${new Date(x[1]).getFullYear()!==new Date().getFullYear()?new Date(x[1]).getFullYear():""}</span><span>${x[3]?esc(x[3]):"—"}</span></div>`).join("")}</div>`).join("")
     :`<div class="vuoto">Nessun acquisto trovato per “${esc($("#cerca").value.trim())}”.</div>`;
 }
+/* ---------- Inviami storico mese ---------- */
+const acqMese=()=>H.filter(x=>chiaveMese(new Date(x[1]))===meseSel).sort((a,b)=>a[1]-b[1]);
+const titMese=()=>{const t=MESI[meseSel%12]+" "+Math.floor(meseSel/12);return t};
+const nGiorni=M=>new Set(M.map(x=>giornoKey(x[1]))).size;
+const plur=(n,s,p)=>n+" "+(n===1?s:p);
+let mailM=[];
+function passoMail(p){const box=$("#mailBox"),az=$("#mailAz"),M=mailM,t=titMese(),ind=$("#mailInd").value.trim();
+  $("#mailErr").textContent="";$("#mailPasso1").hidden=p!==1;$("#mailChiudi").hidden=p===3||p===5;box.hidden=false;
+  $("#mailTit").textContent=p===3?"Inviato ✓":p===5?"Eliminati ✓":"Inviami storico di "+t;
+  const quanti=`${plur(M.length,"articolo","articoli")} in ${plur(nGiorni(M),"giornata","giornate")}`;
+  if(p===1){$("#mailNota").textContent=`Ti mando ${quanti}, divisi per giornata, in un file Excel. A quale indirizzo?`;
+    az.innerHTML=`<button type="button" data-m="avanti">Avanti</button>`;setTimeout(()=>$("#mailInd").focus(),50)}
+  if(p===2){$("#mailNota").innerHTML=`Confermi l'invio di <b>${quanti}</b> di ${esc(t)} a <b>${esc(ind)}</b>?`;
+    az.innerHTML=`<button type="button" class="sec" data-m="indietro">Indietro</button><button type="button" data-m="invia">Sì, invia</button>`}
+  if(p===3){$("#mailNota").innerHTML=`Ho inviato lo storico di ${esc(t)} a <b>${esc(ind)}</b>.<br><br>Vuoi eliminare questi ${plur(M.length,"acquisto","acquisti")} dal telefono e dal foglio Google? <b>Non si potrà annullare.</b>`;
+    az.innerHTML=`<button type="button" class="sec" data-m="tieni">No, tienili</button><button type="button" class="rosso" data-m="elimina">Elimina</button>`}
+  if(p===4){$("#mailNota").innerHTML=`Sicuro? Elimino <b>${plur(M.length,"acquisto","acquisti")}</b> di ${esc(t)} dal telefono e dal foglio Google.`;
+    az.innerHTML=`<button type="button" class="sec" data-m="tieni">No, tienili</button><button type="button" class="rosso" data-m="eliminaSi">Sì, elimina</button>`}
+  if(p===5){$("#mailNota").textContent=`Lo storico di ${t} è stato eliminato dal telefono${navigator.onLine?" e dal foglio Google":"; dal foglio Google appena torna la rete"}.`;
+    az.innerHTML=`<button type="button" data-m="tieni">Chiudi</button>`}
+}
+$("#mailBtn").addEventListener("click",()=>{
+  mailM=acqMese();if(!mailM.length)return toast("Nessun acquisto in questo mese.");
+  if(!navigator.onLine)return toast("Per inviare l'e-mail serve la connessione.");
+  try{$("#mailInd").value=localStorage.getItem("spesa.mail")||""}catch(e){}
+  passoMail(1)});
+$("#mailForm").addEventListener("submit",e=>{e.preventDefault();$("#mailAz [data-m=avanti]").click()});
+$("#mailChiudi").addEventListener("click",()=>{$("#mailBox").hidden=true});
+$("#mailAz").addEventListener("click",async e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
+  if(m==="avanti"){const ind=$("#mailInd").value.trim();
+    if(!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(ind)){$("#mailErr").textContent="Scrivi un indirizzo e-mail valido.";$("#mailInd").focus();return}
+    return passoMail(2)}
+  if(m==="indietro")return passoMail(1);
+  if(m==="tieni"){$("#mailBox").hidden=true;return}
+  if(m==="invia"){const ind=$("#mailInd").value.trim();
+    $("#mailAz").querySelectorAll("button").forEach(x=>x.disabled=true);b.textContent="Invio in corso…";$("#mailChiudi").hidden=true;
+    try{await chiama(null,{pin:PIN,invia:{email:ind,righe:mailM}});
+      try{localStorage.setItem("spesa.mail",ind)}catch(x){}
+      passoMail(3)}
+    catch(x){passoMail(2);$("#mailErr").textContent="Invio non riuscito: "+x.message}
+    return}
+  if(m==="elimina")return passoMail(4);
+  if(m==="eliminaSi"){const ids=mailM.map(x=>x[0]),via=new Set(ids);
+    H=H.filter(x=>!via.has(x[0]));salvaStorico();op("eliminaAcquisti",ids);renderStorico();passoMail(5)}
+});
 $("#mPrev").addEventListener("click",()=>{meseSel--;renderStorico()});
 $("#mNext").addEventListener("click",()=>{meseSel++;renderStorico()});
 $("#cerca").addEventListener("input",renderUltime);
