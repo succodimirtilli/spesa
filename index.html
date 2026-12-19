@@ -86,7 +86,7 @@ form.add input{height:46px;border:1px solid var(--line);border-radius:10px;paddi
 .rep h2{font-size:20px;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:2px;margin-bottom:2px}
 .rep h2 span{font:500 13px Inter,sans-serif;color:var(--mute)}
 ul{list-style:none;margin:0;padding:0}
-li.it{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;padding-left:4px;align-items:center;gap:6px;border-bottom:1px dashed var(--line);min-height:54px}
+li.it{display:grid;grid-template-columns:40px minmax(0,1fr) 48px 48px;padding-left:4px;align-items:center;gap:6px;border-bottom:1px dashed var(--line);min-height:54px}
 .nm{font-size:17px;overflow-wrap:anywhere;padding:6px 0}
 .nm small{color:var(--mute);font-size:14px;margin-left:6px}
 .nm .sv{color:var(--mute);font-size:14px;font-weight:400}
@@ -136,7 +136,16 @@ body.spesa .nm .sv{font-size:16px}
 /* --- modalità spesa --- */
 .mspesa{width:100%;min-height:48px;border:1px dashed var(--green);background:var(--soft);color:var(--green);border-radius:12px;font-weight:600;font-size:15px;margin-bottom:4px}
 body.spesa .mspesa{border-style:solid;background:var(--green);color:var(--onGreen)}
-body.spesa li.it{min-height:68px;grid-template-columns:minmax(0,1fr) 60px 60px}
+body.spesa li.it{min-height:68px;grid-template-columns:48px minmax(0,1fr) 60px 60px}
+.urgB{width:40px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:10px;padding:0}
+.urgB svg{width:24px;height:24px;fill:none;stroke:var(--line);stroke-width:1.8}
+li.urg .urgB svg{fill:#f5b400;stroke:#b37d00}
+body.spesa .urgB{width:48px;height:56px}body.spesa .urgB svg{width:30px;height:30px}
+li.urg .nm{font-weight:700}
+.urgRep h2{color:#b37d00}
+/* modalità spesa a tutto schermo: niente intestazione, schede e piè di pagina */
+body.spesa #app>header,body.spesa .tabs,body.spesa .foot,body.spesa #cfg{display:none!important}
+body.spesa .mspesa{position:sticky;top:0;z-index:5;margin-top:0;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 body.spesa .nm{font-size:22px;font-weight:500}
 body.spesa .nm small{font-size:17px}
 body.spesa .del{width:60px;height:60px;font-size:38px}
@@ -539,7 +548,7 @@ function render(){
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-  const RELEASE="2.3";   /* da aggiornare a ogni rilascio */
+  const RELEASE="2.4";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=!!URL_SCRIPT;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -548,15 +557,17 @@ $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versio
 function sottovoce(a){const k=chiave(a.nome);let alt="";
   for(const r of S.catalogo)if(chiave(r[2])===k){if(r[0]===a.reparto)return r[1];if(!alt)alt=r[1]}
   return alt}
-const rigaArt=(a,nota)=>`<li class="it" data-id="${esc(a.id)}"><div class="nm">${esc(a.nome)}${(sv=>sv?` <span class="sv">(${esc(sv)})</span>`:"")(sottovoce(a))}${a.qta?`<small>${esc(a.qta)}</small>`:""}${nota?`<span class="tag">${esc(nota)}</span>`:""}</div><button class="acq" data-a="ok" aria-label="Acquistato ${esc(a.nome)}" title="Acquistato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="del" data-a="del" aria-label="Elimina ${esc(a.nome)}" title="Elimina dalla lista">×</button></li>`;
+const rigaArt=(a,nota)=>`<li class="it${a.urgente?" urg":""}" data-id="${esc(a.id)}"><button class="urgB" data-a="urg" aria-pressed="${!!a.urgente}" aria-label="${a.urgente?"Togli urgente":"Segna urgente"} ${esc(a.nome)}" title="Urgente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 14h7l-1.5 8L20 10h-7z" stroke-linejoin="round"/></svg></button><div class="nm">${esc(a.nome)}${(sv=>sv?` <span class="sv">(${esc(sv)})</span>`:"")(sottovoce(a))}${a.qta?`<small>${esc(a.qta)}</small>`:""}${nota?`<span class="tag">${esc(nota)}</span>`:""}</div><button class="acq" data-a="ok" aria-label="Acquistato ${esc(a.nome)}" title="Acquistato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="del" data-a="del" aria-label="Elimina ${esc(a.nome)}" title="Elimina dalla lista">×</button></li>`;
 function renderLista(){
   const tutti=S.articoli.filter(a=>!a.preso),A=tutti.filter(a=>!gruppoDi(a));
   const ordine=o=>eSett(o)?"zz"+o.id:(o.data||"9999");
   const occIn=S.occasioni.filter(o=>tutti.some(a=>gruppoDi(a)===o.id)).sort((a,b)=>ordine(a).localeCompare(ordine(b)));
+  const U=A.filter(a=>a.urgente).sort((x,y)=>repIdx(x.reparto)-repIdx(y.reparto)||x.nome.localeCompare(y.nome,"it"));
   $("#list").innerHTML=!tutti.length?`<div class="empty">Lista vuota. Vai su «Aggiungi».</div>`:
-    REP.map((r,i)=>{const g=A.filter(a=>repIdx(a.reparto)===i).sort((x,y)=>x.nome.localeCompare(y.nome,"it"));if(!g.length)return"";
+    (U.length?`<section class="rep urgRep"><h2><span style="font:inherit;color:inherit">⚡ Urgente</span><span>${U.length}</span></h2><ul>${U.map(a=>rigaArt(a)).join("")}</ul></section>`:"")+
+    REP.map((r,i)=>{const g=A.filter(a=>!a.urgente&&repIdx(a.reparto)===i).sort((x,y)=>x.nome.localeCompare(y.nome,"it"));if(!g.length)return"";
       return`<section class="rep"><h2><span style="font:inherit;color:inherit">${ico(r)} ${esc(r)}</span><span>${g.length}</span></h2><ul>${g.map(a=>`${rigaArt(a)}`).join("")}</ul></section>`}).join("")+
-    occIn.map(o=>{const g=tutti.filter(a=>gruppoDi(a)===o.id).sort((x,y)=>repIdx(x.reparto)-repIdx(y.reparto)||x.nome.localeCompare(y.nome,"it"));
+    occIn.map(o=>{const g=tutti.filter(a=>gruppoDi(a)===o.id).sort((x,y)=>(!!y.urgente-!!x.urgente)||repIdx(x.reparto)-repIdx(y.reparto)||x.nome.localeCompare(y.nome,"it"));
       return`<section class="rep occRep"><h2><span style="font:inherit;color:inherit">${esc(o.icona)} ${esc(o.nome)}</span><span>${g.length}</span></h2><p class="occRepSub">${eSett(o)?"settimana tipo · ingredienti del giorno":esc(dataTxt(o.data))+" · ingredienti del menu"}</p><ul>${g.map(a=>rigaArt(a,piattiCon(o.id,a.nome))).join("")}</ul></section>`}).join("");
 }
 let scrivo="";  /* "tip" | "art": casella per un nuovo elemento aperta */
@@ -725,6 +736,8 @@ $("#tUndo").addEventListener("click",()=>{if(undo)undo();undo=null;$("#toast").c
 /* lista: ✓ = acquistato, × = elimina (il nome non si modifica) */
 $("#list").addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const li=b.closest("li");const a=S.articoli.find(x=>x.id===li.dataset.id);if(!a)return;
+  if(b.dataset.a==="urg"){vibra();a.urgente=!a.urgente;salva();render();op("aggiorna",a.id,{urgente:a.urgente});
+    toast(a.urgente?`⚡ “${a.nome}” è urgente: lo trovi in cima`:`“${a.nome}” non è più urgente`);return}
   if(b.dataset.a==="ok"){vibra();compra(a)}                 /* ✓ acquistato: va nello storico */
   if(b.dataset.a==="del"){vibra();togli(a,`Eliminato “${a.nome}”`)}   /* × elimina: nessuna traccia nello storico */
 });
@@ -766,6 +779,9 @@ let modoSpesa=false,wl=null;
 async function tieniAcceso(){try{if("wakeLock"in navigator&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){}}
 function impostaModo(on){
   modoSpesa=on;document.body.classList.toggle("spesa",on);
+  try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{});
+      if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  if(on){scheda("lista");scrollTo(0,0)}
   $("#modoSpesa").textContent=on?"✓ Modalità spesa attiva · tocca per uscire":"🛒 Modalità spesa: schermo sempre acceso e scritte grandi";
   if(on){tieniAcceso();if(!("wakeLock"in navigator))toast("Questo browser non permette di tenere lo schermo acceso: valgono solo le scritte grandi")}
   else{try{wl&&wl.release()}catch(e){}wl=null}
@@ -1221,17 +1237,15 @@ const plur=(n,s,p)=>n+" "+(n===1?s:p);
 let mailM=[];
 function passoMail(p){const box=$("#mailBox"),az=$("#mailAz"),M=mailM,t=titMese(),ind=$("#mailInd").value.trim();
   $("#mailErr").textContent="";$("#mailPasso1").hidden=p!==1;$("#mailChiudi").hidden=p===3||p===5;box.hidden=false;
-  $("#mailTit").textContent=p===3?"Inviato ✓":p===5?"Eliminati ✓":"Inviami storico di "+t;
+  $("#mailTit").textContent=p===3?"Inviato ✓":p===5?"Archiviati ✓":"Inviami storico di "+t;
   const quanti=`${plur(M.length,"articolo","articoli")} in ${plur(nGiorni(M),"giornata","giornate")}`;
   if(p===1){$("#mailNota").textContent=`Ti mando ${quanti}, divisi per giornata, in un file Excel. A quale indirizzo?`;
     az.innerHTML=`<button type="button" data-m="avanti">Avanti</button>`;setTimeout(()=>$("#mailInd").focus(),50)}
   if(p===2){$("#mailNota").innerHTML=`Confermi l'invio di <b>${quanti}</b> di ${esc(t)} a <b>${esc(ind)}</b>?`;
     az.innerHTML=`<button type="button" class="sec" data-m="indietro">Indietro</button><button type="button" data-m="invia">Sì, invia</button>`}
-  if(p===3){$("#mailNota").innerHTML=`Ho inviato lo storico di ${esc(t)} a <b>${esc(ind)}</b>.<br><br>Vuoi eliminare questi ${plur(M.length,"acquisto","acquisti")} dal telefono e dal foglio Google? <b>Non si potrà annullare.</b>`;
-    az.innerHTML=`<button type="button" class="sec" data-m="tieni">No, tienili</button><button type="button" class="rosso" data-m="elimina">Elimina</button>`}
-  if(p===4){$("#mailNota").innerHTML=`Sicuro? Elimino <b>${plur(M.length,"acquisto","acquisti")}</b> di ${esc(t)} dal telefono e dal foglio Google.`;
-    az.innerHTML=`<button type="button" class="sec" data-m="tieni">No, tienili</button><button type="button" class="rosso" data-m="eliminaSi">Sì, elimina</button>`}
-  if(p===5){$("#mailNota").textContent=`Lo storico di ${t} è stato eliminato dal telefono${navigator.onLine?" e dal foglio Google":"; dal foglio Google appena torna la rete"}.`;
+  if(p===3){$("#mailNota").innerHTML=`Ho inviato lo storico di ${esc(t)} a <b>${esc(ind)}</b>.<br><br>Vuoi toglierli dall'app? Non li vedrai più nello Storico, ma restano conservati nella scheda <b>Archivio</b> del foglio Google.`;
+    az.innerHTML=`<button type="button" class="sec" data-m="tieni">No, tienili</button><button type="button" class="rosso" data-m="elimina">Toglili dall'app</button>`}
+  if(p===5){$("#mailNota").textContent=`Lo storico di ${t} non è più nell'app; sul foglio Google è nella scheda Archivio${navigator.onLine?"":" (lo sposto appena torna la rete)"}.`;
     az.innerHTML=`<button type="button" data-m="tieni">Chiudi</button>`}
 }
 $("#mailBtn").addEventListener("click",()=>{
@@ -1254,8 +1268,7 @@ $("#mailAz").addEventListener("click",async e=>{const b=e.target.closest("[data-
       passoMail(3)}
     catch(x){passoMail(2);$("#mailErr").textContent="Invio non riuscito: "+x.message}
     return}
-  if(m==="elimina")return passoMail(4);
-  if(m==="eliminaSi"){const ids=mailM.map(x=>x[0]),via=new Set(ids);
+  if(m==="elimina"){const ids=mailM.map(x=>x[0]),via=new Set(ids);
     H=H.filter(x=>!via.has(x[0]));salvaStorico();op("eliminaAcquisti",ids);renderStorico();passoMail(5)}
 });
 $("#mPrev").addEventListener("click",()=>{meseSel--;renderStorico()});
