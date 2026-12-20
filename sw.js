@@ -2,7 +2,7 @@
    debolissima, come nei supermercati) e intanto, se c'è rete, scarica in silenzio la versione
    nuova, che si vedrà all'apertura successiva.
    Quando modifichi i file dell'app, cambia VERSIONE (es. spesa-v15). */
-const VERSIONE = 'spesa-v31';
+const VERSIONE = 'spesa-v32';
 const FILE = ['./', 'index.html', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -21,7 +21,8 @@ self.addEventListener('fetch', e => {
   if (!nostro && !font) return;
   e.respondWith((async () => {
     const c = await caches.open(VERSIONE);
-    const inCache = await c.match(e.request, { ignoreSearch: true }) ||
+    const inCache = await c.match(e.request, { ignoreSearch: nostro }) ||   // i caratteri si distinguono proprio dai parametri
+
                     (e.request.mode === 'navigate' ? await c.match('index.html') : undefined);
     const rete = fetch(e.request).then(r => {
       if (r.ok || r.type === 'opaque') c.put(e.request, r.clone());   // aggiorno la copia per la prossima volta

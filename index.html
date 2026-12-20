@@ -11,9 +11,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!-- caratteri: non bloccano l'apertura (senza rete si usano quelli del telefono) -->
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>/* aspetto e tema scelti su questo telefono: applicati subito, prima di disegnare */
+(function(){try{var a=localStorage.getItem("spesa.aspetto"),t=localStorage.getItem("spesa.tema"),h=document.documentElement;
+  if(a==="formale"){h.classList.add("formale");document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" id="fontFormale">')}
+  if(t==="chiaro"||t==="scuro")h.classList.add(t)}catch(e){}})();</script>
 <style>
 :root{--bg:#fbfaf6;--card:#fff;--ink:#1b2a1f;--mute:#5f6d62;--line:#e4e6dc;--green:#2f6b3a;--onGreen:#fff;--red:#d2412c;--soft:#eef4ea}
-@media (prefers-color-scheme:dark){:root{--bg:#141a15;--card:#1d251f;--ink:#eef3ec;--mute:#a6b3a8;--line:#2c362e;--green:#7fc28b;--onGreen:#10170f;--red:#ff7a63;--soft:#233026}}
+/* tema scuro: automatico (come il telefono) se non è scelto "chiaro"; sempre con "scuro" */
+@media (prefers-color-scheme:dark){:root:not(.chiaro){--bg:#141a15;--card:#1d251f;--ink:#eef3ec;--mute:#a6b3a8;--line:#2c362e;--green:#7fc28b;--onGreen:#10170f;--red:#ff7a63;--soft:#233026;color-scheme:dark}}
+:root.scuro{--bg:#141a15;--card:#1d251f;--ink:#eef3ec;--mute:#a6b3a8;--line:#2c362e;--green:#7fc28b;--onGreen:#10170f;--red:#ff7a63;--soft:#233026;color-scheme:dark}
+:root.chiaro{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:Fraunces,Georgia,serif;margin:0}
@@ -178,7 +185,8 @@ body.spesa .rep h2{font-size:23px}
 .filtri button{min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;font-size:14px}
 .filtri button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .nm .tag{display:block;font-size:12.5px;color:#a8740a;font-weight:600;line-height:1.3;margin-top:1px}
-@media (prefers-color-scheme:dark){.nm .tag{color:#e7b54a}}
+@media (prefers-color-scheme:dark){:root:not(.chiaro) .nm .tag{color:#e7b54a}}
+:root.scuro .nm .tag{color:#e7b54a}
 body.spesa .nm .tag{font-size:15px}
 .nuovaOcc{width:100%;min-height:52px;border:2px dashed var(--green);background:none;color:var(--green);border-radius:14px;font-weight:600;font-size:16px;margin:2px 0 12px}
 .occ{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
@@ -270,6 +278,39 @@ body.spesa .nm .tag{font-size:15px}
 .toast:not(.on){visibility:hidden;transition:transform .2s,visibility 0s .2s}
 .toast button{border:0;background:none;color:var(--red);font-weight:600;min-height:36px;padding:0 6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== aspetto "Formale": solo colori, caratteri e forme (nessun cambiamento di funzioni) ===== */
+:root.formale{--bg:#f4f5f7;--card:#fff;--ink:#1c2533;--mute:#5d6878;--line:#d5dae2;--green:#1f3a5f;--onGreen:#fff;--red:#a3303a;--soft:#e8edf4}
+@media (prefers-color-scheme:dark){:root.formale:not(.chiaro){--bg:#11161e;--card:#19202b;--ink:#e8ecf2;--mute:#9aa6b6;--line:#2a3442;--green:#8fb0dd;--onGreen:#0e1420;--red:#e07a80;--soft:#1e2835}}
+:root.formale.scuro{--bg:#11161e;--card:#19202b;--ink:#e8ecf2;--mute:#9aa6b6;--line:#2a3442;--green:#8fb0dd;--onGreen:#0e1420;--red:#e07a80;--soft:#1e2835}
+.formale body{font-family:"Source Sans 3",system-ui,sans-serif;font-size:14.5px;letter-spacing:.005em}
+.formale h1,.formale h2,.formale .bc b,.formale .mese b{font-family:"Libre Baskerville",Georgia,serif;font-weight:700;letter-spacing:0}
+.formale h1{font-size:18px;text-transform:uppercase;letter-spacing:.06em}
+.formale .rep h2{font-size:13.5px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:6px}
+.formale .tabs button{text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:600}
+.formale button:not(.acq):not(.del):not(.urgB),.formale input,.formale .tile,.formale .login,.formale .modale>div,.formale .giorno,.formale .kpi>div{border-radius:4px}
+.formale li.it{border-bottom-style:solid;min-height:46px}
+.formale .acq svg{border-width:1.5px}
+.formale .nm{font-weight:400;font-size:15px}
+.formale .nm .sv{font-size:12.5px}
+.formale .who,.formale .mspesa{font-size:13.5px}
+.formale .tile,.formale .ch,.formale .btn{font-size:14px}
+.formale .bc b{font-size:17px}
+.formale #catCerca{font-size:15px;min-height:40px}
+.formale .foot{font-size:12px;letter-spacing:.03em}
+/* in modalità spesa restano le scritte grandi */
+.formale body.spesa .nm{font-size:22px}.formale body.spesa .nm .sv{font-size:16px}.formale body.spesa .rep h2{font-size:19px}.formale body.spesa .mspesa{font-size:16px}
+/* pannello Aspetto */
+.aspBtn{display:block;margin:24px auto 0;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:8px 16px;font-size:14px}
+.asp{max-width:420px;margin:10px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.asp .r{display:flex;align-items:center;gap:10px;margin:6px 0}
+.asp .r>b{width:64px;font-size:14px;color:var(--mute);font-weight:600}
+.asp .seg{flex:1;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.asp .seg button{flex:1;min-height:40px;border:0;background:none;font-size:14px;color:var(--ink)}
+.asp .seg button+button{border-left:1px solid var(--line)}
+.asp .seg button[aria-pressed=true]{background:var(--green);color:var(--onGreen);font-weight:700}
+.formale .asp,.formale .asp .seg,.formale .empty{border-radius:4px}.formale .asp .seg button{border-radius:0!important}
+body.spesa .aspBtn,body.spesa .asp{display:none!important}
 </style>
 </head>
 <body>
@@ -339,6 +380,11 @@ body.spesa .nm .tag{font-size:15px}
     <div id="giorni"></div>
   </section>
 
+  <button class="aspBtn" id="aspBtn" type="button" aria-expanded="false" aria-controls="asp">⚙ Aspetto</button>
+  <div class="asp" id="asp" hidden>
+    <div class="r"><b>Aspetto</b><div class="seg" id="segAsp"><button type="button" data-v="classico">Classico</button><button type="button" data-v="formale">Formale</button></div></div>
+    <div class="r"><b>Tema</b><div class="seg" id="segTema"><button type="button" data-v="auto">Automatico</button><button type="button" data-v="chiaro">Chiaro</button><button type="button" data-v="scuro">Scuro</button></div></div>
+  </div>
   <div class="foot" id="foot"></div>
   </div>
 </div>
@@ -545,10 +591,27 @@ function render(){
   if(!$("#vSto").hidden)renderStorico();
   if(!$("#vOcc").hidden){const i=document.querySelector("#occDett input");if(!i||(!i.value&&document.activeElement!==i))renderOcc()}
 }
+/* ---------- aspetto (Classico / Formale) e tema (Automatico / Chiaro / Scuro), per telefono ---------- */
+const FONT_FORMALE="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap";
+function leggiAsp(){let a="classico",t="auto";try{a=localStorage.getItem("spesa.aspetto")==="formale"?"formale":"classico";t=localStorage.getItem("spesa.tema")||"auto"}catch(e){}return{a,t}}
+function applicaAsp(a,t){const h=document.documentElement;
+  h.classList.toggle("formale",a==="formale");h.classList.toggle("chiaro",t==="chiaro");h.classList.toggle("scuro",t==="scuro");
+  if(a==="formale"&&!$("#fontFormale")){const l=document.createElement("link");l.rel="stylesheet";l.href=FONT_FORMALE;l.id="fontFormale";document.head.appendChild(l)}
+  try{localStorage.setItem("spesa.aspetto",a);localStorage.setItem("spesa.tema",t)}catch(e){}
+  $("#segAsp").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===a));
+  $("#segTema").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===t));
+  const scuro=t==="scuro"||(t==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
+  document.querySelector('meta[name=theme-color]').content=scuro?(a==="formale"?"#11161e":"#141a15"):(a==="formale"?"#1f3a5f":"#2f6b3a");
+}
+{const x=leggiAsp();applicaAsp(x.a,x.t)}
+$("#aspBtn").addEventListener("click",e=>{const p=$("#asp");p.hidden=!p.hidden;e.currentTarget.setAttribute("aria-expanded",!p.hidden);if(!p.hidden)p.scrollIntoView({block:"nearest",behavior:"smooth"})});
+$("#segAsp").addEventListener("click",e=>{const b=e.target.closest("button");if(b)applicaAsp(b.dataset.v,leggiAsp().t)});
+$("#segTema").addEventListener("click",e=>{const b=e.target.closest("button");if(b)applicaAsp(leggiAsp().a,b.dataset.v)});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x=leggiAsp();applicaAsp(x.a,x.t)});
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-  const RELEASE="2.4";   /* da aggiornare a ogni rilascio */
+const RELEASE="2.5";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=!!URL_SCRIPT;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
