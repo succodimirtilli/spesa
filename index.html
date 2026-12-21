@@ -300,6 +300,11 @@ body.spesa .nm .tag{font-size:15px}
 .formale .foot{font-size:12px;letter-spacing:.03em}
 /* in modalità spesa restano le scritte grandi */
 .formale body.spesa .nm{font-size:22px}.formale body.spesa .nm .sv{font-size:16px}.formale body.spesa .rep h2{font-size:19px}.formale body.spesa .mspesa{font-size:16px}
+/* cambio scheda con il dito: breve scivolamento */
+@keyframes entraD{from{transform:translateX(36px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes entraS{from{transform:translateX(-36px);opacity:.35}to{transform:none;opacity:1}}
+.entraD{animation:entraD .22s ease-out}.entraS{animation:entraS .22s ease-out}
+@media (prefers-reduced-motion:reduce){.entraD,.entraS{animation:none}}
 /* accesso Google e condivisione */
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 .gbtn svg{width:24px;height:24px}
@@ -665,7 +670,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-const RELEASE="3.0.2";   /* da aggiornare a ogni rilascio */
+const RELEASE="3.1";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=SERVER;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -1648,6 +1653,28 @@ function esci(msg,forza){
   S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:""};Q=[];H=[];occSel=null;occMod=false;mostraLogin(msg);
 }
 $("#esci").addEventListener("click",()=>esci());
+
+/* ---------- scorrere con il dito a destra/sinistra per cambiare scheda ---------- */
+{const ORD=["lista","agg","sto","occ"],TAB={lista:"tabLista",agg:"tabAgg",sto:"tabSto",occ:"tabOcc"},VIS={lista:"vLista",agg:"vAgg",sto:"vSto",occ:"vOcc"};
+ let x0=0,y0=0,t0=0,pronto=false;
+ const attuale=()=>ORD.find(k=>$("#"+TAB[k]).getAttribute("aria-selected")==="true")||"lista";
+ /* niente cambio scheda se il dito parte da un campo di testo o da una riga che scorre di lato (lettere A–Z, articoli) */
+ const scorreDaSe=el=>{for(;el&&el!==document.body;el=el.parentElement){
+     if(el.matches&&el.matches("input,textarea,select,[contenteditable]"))return true;
+     const o=getComputedStyle(el).overflowX;if((o==="auto"||o==="scroll")&&el.scrollWidth>el.clientWidth+2)return true}return false};
+ const app=$("#app");
+ app.addEventListener("touchstart",e=>{pronto=false;
+   if(e.touches.length!==1||modoSpesa||document.querySelector(".modale:not([hidden])"))return;   /* in modalità spesa: mai */
+   const t=e.touches[0];if(t.clientX<24||t.clientX>innerWidth-24)return;                            /* bordi liberi per il gesto «indietro» */
+   if(scorreDaSe(e.target))return;
+   x0=t.clientX;y0=t.clientY;t0=Date.now();pronto=true},{passive:true});
+ app.addEventListener("touchend",e=>{if(!pronto)return;pronto=false;
+   const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+   if(Date.now()-t0>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;                  /* solo un gesto deciso e orizzontale */
+   const j=ORD.indexOf(attuale())+(dx<0?1:-1);if(j<0||j>=ORD.length)return;
+   scheda(ORD[j]);const v=$("#"+VIS[ORD[j]]);v.classList.remove("entraD","entraS");void v.offsetWidth;v.classList.add(dx<0?"entraD":"entraS")},{passive:true});
+ app.addEventListener("touchcancel",()=>{pronto=false},{passive:true});
+}
 
 /* scheda iniziale: solo ora che tutte le funzioni sono pronte */
 let t0="lista";try{t0=localStorage.getItem("spesa.tab")||"lista"}catch(e){}
