@@ -300,6 +300,28 @@ body.spesa .nm .tag{font-size:15px}
 .formale .foot{font-size:12px;letter-spacing:.03em}
 /* in modalità spesa restano le scritte grandi */
 .formale body.spesa .nm{font-size:22px}.formale body.spesa .nm .sv{font-size:16px}.formale body.spesa .rep h2{font-size:19px}.formale body.spesa .mspesa{font-size:16px}
+/* accesso Google e condivisione */
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.gbtn svg{width:24px;height:24px}
+#fbLogin h3{font-size:16px;margin:0 0 4px}
+#fbLogin .scelta{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+#fbLogin .oppure{text-align:center;color:var(--mute);font-size:14px;margin:10px 0 -2px}
+#fbLogin input#fbNome{letter-spacing:0;font-size:17px}
+#fbLogin input#fbCod{letter-spacing:.2em;text-transform:uppercase;font-size:20px}
+#fbLogin .chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);margin-top:12px}
+#fbLogin .chk input{width:22px;height:22px}
+#fbLogin .btn.sec{background:var(--card);color:var(--green);border:1px solid var(--green)}
+#fbChi{margin-bottom:0}
+.piedi{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:24px}
+.piedi .aspBtn{margin:0}
+.cond .codice{font:700 30px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.15em;text-align:center;margin:10px 0 4px;color:var(--green);user-select:all}
+.cond h3{font-size:15px;margin:16px 0 6px}
+.cond .membri{list-style:none;margin:0;padding:0}
+.cond .membri li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.cond .membri small{display:block;color:var(--mute);font-size:13px}
+.cond .membri button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--red);font-weight:600}
+.cond .alt{display:block;margin:12px auto 0;border:0;background:none;color:var(--green);font-weight:600;text-decoration:underline;min-height:40px}
+.cond .nota{font-size:14px}
 /* pannello Aspetto */
 .aspBtn{display:block;margin:24px auto 0;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:8px 16px;font-size:14px}
 .asp{max-width:420px;margin:10px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -326,6 +348,33 @@ body.spesa .aspBtn,body.spesa .asp{display:none!important}
     <button class="btn" type="submit" id="lBtn">Entra</button>
     <button class="alt" type="button" id="lSwitch">Sono nuovo: crea il mio PIN</button>
   </form>
+  <!-- accesso con account Google (dati su Firebase) -->
+  <div class="login" id="fbLogin" hidden>
+    <div id="fbPasso1">
+      <h2>Entra</h2>
+      <p>Accedi con il tuo account Google: la lista e lo storico restano tuoi, su tutti i tuoi telefoni.</p>
+      <button class="btn gbtn" id="fbGoogle" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Accedi con Google</button>
+    </div>
+    <div id="fbPasso2" hidden>
+      <h2 id="fbCiao">Ciao!</h2>
+      <p id="fbChi"></p>
+      <div class="scelta">
+        <h3>Crea la tua lista</h3>
+        <label for="fbNome">Nome della lista</label><input id="fbNome" maxlength="40">
+        <label class="chk" id="fbImpRiga" hidden><input type="checkbox" id="fbImp"> Porta qui i dati della vecchia app (con il PIN)</label>
+        <div id="fbImpPin" hidden><label for="fbPin">PIN della vecchia app</label><input id="fbPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></div>
+        <button class="btn" id="fbCrea" type="button">Crea la lista</button>
+      </div>
+      <div class="oppure">oppure</div>
+      <div class="scelta">
+        <h3>Entra in una lista condivisa</h3>
+        <label for="fbCod">Codice d'invito</label><input id="fbCod" maxlength="9" autocapitalize="characters" autocomplete="off" placeholder="ABCD 2345">
+        <button class="btn sec" id="fbEntra" type="button">Entra nella lista</button>
+      </div>
+      <button class="alt" id="fbAltro" type="button">Usa un altro account Google</button>
+    </div>
+    <div class="err" id="fbErr" role="alert"></div>
+  </div>
   <div id="app" hidden>
   <header>
     <div class="hd"><h1>Lista della spesa</h1><button class="esci" id="esci" type="button">Esci</button></div>
@@ -380,7 +429,8 @@ body.spesa .aspBtn,body.spesa .asp{display:none!important}
     <div id="giorni"></div>
   </section>
 
-  <button class="aspBtn" id="aspBtn" type="button" aria-expanded="false" aria-controls="asp">⚙ Aspetto</button>
+  <div class="piedi"><button class="aspBtn" id="condBtn" type="button" aria-expanded="false" aria-controls="cond" hidden>👥 Condividi lista</button><button class="aspBtn" id="aspBtn" type="button" aria-expanded="false" aria-controls="asp">⚙ Aspetto</button></div>
+  <div class="asp cond" id="cond" hidden></div>
   <div class="asp" id="asp" hidden>
     <div class="r"><b>Aspetto</b><div class="seg" id="segAsp"><button type="button" data-v="classico">Classico</button><button type="button" data-v="formale">Formale</button></div></div>
     <div class="r"><b>Tema</b><div class="seg" id="segTema"><button type="button" data-v="auto">Automatico</button><button type="button" data-v="chiaro">Chiaro</button><button type="button" data-v="scuro">Scuro</button></div></div>
@@ -453,9 +503,9 @@ window.erroriAvvio=[];
 window.addEventListener("error",e=>{window.erroriAvvio.push((e.message||"errore")+(e.lineno?" (riga "+e.lineno+")":""))});
 setTimeout(()=>{
   const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};
-  if(vis("login")||vis("app"))return;
+  if(vis("login")||vis("app")||vis("fbLogin"))return;
   const b=document.getElementById("avvio");b.hidden=false;
-  b.innerHTML="<b>L'app non è partita.</b><br>"+(typeof window.URL_SCRIPT!=="string"
+  b.innerHTML="<b>L'app non è partita.</b><br>"+(typeof window.URL_SCRIPT!=="string"&&!window.FIREBASE
       ?"Il file <code>config.js</code> manca o contiene un errore. La riga deve essere esattamente:<br><code>window.URL_SCRIPT = &quot;https://script.google.com/.../exec&quot;;</code>"
       :"Errore del programma.")+
     (window.erroriAvvio.length?"<br><br><small>"+window.erroriAvvio.map(x=>String(x).replace(/[<>&]/g,"")).join("<br>")+"</small>":"")+
@@ -463,9 +513,12 @@ setTimeout(()=>{
 },6000);
 </script>
 <script src="config.js"></script>
+<script src="backend.js"></script>
 <script>
 /* L'URL dello script sta nel file config.js: index.html non va più modificato. */
 const URL_SCRIPT = (typeof window.URL_SCRIPT === "string" ? window.URL_SCRIPT : "").trim();
+/* con la configurazione di Firebase in config.js i dati stanno su Firebase; altrimenti sul foglio Google */
+const FB = !!window.BE, SERVER = FB || !!URL_SCRIPT;
 {
 const ICONE={"Frutta":"🍎","Verdura":"🥦","Carne":"🥩","Pesce":"🐟","Salumi e formaggi":"🧀","Latte, uova e frigo":"🥛","Pane e colazione":"🥖","Pasta, riso e dispensa":"🍝","Surgelati":"🧊","Bevande":"💧","Casa e pulizia":"🧽","Igiene personale":"🧴","Profumeria":"💄","Spezie e aromi":"🌶️","Bio e senza glutine":"🌾","Casa e varie":"🔧","Animali":"🐾","Altro":"🛒",
   /* Farmacia: casetta con croce verde */
@@ -501,10 +554,10 @@ let ultimoErrore="",senzaRete=false,intoppo="";   /* intoppo: motivo di un invio
 const daInviare=n=>`${n} ${n===1?"modifica":"modifiche"} da inviare`;
 function sync(){
   const n=Q.length,dot=$("#dot");
-  if(!URL_SCRIPT){dot.className="dot err";$("#syncTxt").textContent="Script non configurato";return}
+  if(!SERVER){dot.className="dot err";$("#syncTxt").textContent="Script non configurato";return}
   /* senza rete non è un errore: l'app lavora sul telefono e allinea il foglio appena può */
   if(!navigator.onLine){dot.className="dot";$("#syncTxt").textContent="Senza rete"+(n?" · "+daInviare(n):" · lavoro sul telefono");return}
-  if(intoppo&&!inVolo){dot.className="dot";$("#syncTxt").textContent=(senzaRete?"Non raggiungo il foglio":"Il foglio risponde lentamente")+(n?" · "+daInviare(n):"")+" (tocca)";return}
+  if(intoppo&&!inVolo){dot.className="dot";$("#syncTxt").textContent=(senzaRete?(FB?"Non raggiungo il database":"Non raggiungo il foglio"):(FB?"Il database risponde lentamente":"Il foglio risponde lentamente"))+(n?" · "+daInviare(n):"")+" (tocca)";return}
   if(ultimoErrore&&!inVolo){dot.className="dot err";$("#syncTxt").textContent=`Errore${n?` · ${n} in attesa`:""} (tocca)`;return}
   dot.className="dot"+(n||inVolo?"":" ok");
   $("#syncTxt").textContent=inVolo?"Sincronizzazione…":n?daInviare(n):"Sincronizzato";
@@ -513,6 +566,7 @@ function sync(){
 /* ---------- comunicazione con lo script ---------- */
 async function chiama(ops,corpo,pin,uscita){
   pin=pin||PIN;
+  if(FB)return ops?BE.eseguiOps(pin,ops):BE.stato(pin);   /* Firebase: stesse operazioni, scritte sul database */
   /* attesa massima: 45 s per l'invio (Google può essere lento), 30 s per leggere; la coda resta comunque sul telefono */
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),(ops||corpo)?45000:30000);
   let r,j;
@@ -543,7 +597,7 @@ let ancora=false;
 async function sincronizza(soloInvio,uscita){
   if(!PIN)return;
   if(inVolo){if(Q.length)ancora=true;return}           /* c'è già un invio: ripeto appena finisce */
-  if(!URL_SCRIPT||!navigator.onLine){sync();return}
+  if(!SERVER||!navigator.onLine){sync();return}
   inVolo=true;sync();let errore=false;
   try{
     while(Q.length){
@@ -558,7 +612,7 @@ async function sincronizza(soloInvio,uscita){
   }catch(e){console.warn(e);errore=true;
     /* rete assente o troppo lenta -> "Senza rete"; risposta sbagliata dello script -> errore vero */
     if(e.lento||e.rete){senzaRete=!!e.rete;intoppo=e.message;ultimoErrore=""}else{senzaRete=false;intoppo="";ultimoErrore=e.message||String(e)}
-    if(e.codice==="nopin"){inVolo=false;esci("Il tuo PIN non è più valido: entra di nuovo.",true);return}
+    if(e.codice==="nopin"){inVolo=false;esci(FB?e.message:"Il tuo PIN non è più valido: entra di nuovo.",true);return}
     if(e.codice==="bloccato")toast(e.message)}
   inVolo=false;sync();
   if(ancora&&!errore){ancora=false;if(Q.length)sincronizza(true)}else ancora=false;
@@ -611,9 +665,9 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-const RELEASE="2.5";   /* da aggiornare a ogni rilascio */
+const RELEASE="3.0";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
-  $("#cfg").hidden=!!URL_SCRIPT;
+  $("#cfg").hidden=SERVER;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
 }
 /* sottovoce del catalogo a cui appartiene l'articolo (prima nella sua categoria) */
@@ -684,7 +738,7 @@ function renderCatalogo(){
     const cats=REP.filter(x=>S.catalogo.some(r=>r[0]===x));          /* «Altro» compare quando contiene articoli */
     h=`<div class="grid">`+(S.abituali.length?`<button class="tile" data-go="${ABI}"><span class="e">⭐</span><span class="t">Abituali<span class="s">i più comprati</span></span></button>`:"")+
       cats.map(x=>{const n=conta(x);return`<button class="tile" data-go="${esc(x)}"><span class="e">${ico(x)}</span><span class="t">${esc(x)}</span>${n?`<span class="n">${n}</span>`:""}</button>`}).join("")+`</div>`;
-    if(!S.catalogo.length)h=`<div class="empty">${URL_SCRIPT?"Catalogo in arrivo alla prima connessione…":"Configura lo script per caricare il catalogo."}</div>`;
+    if(!S.catalogo.length)h=`<div class="empty">${SERVER?"Catalogo in arrivo alla prima connessione…":"Configura lo script per caricare il catalogo."}</div>`;
   }else if(c===ABI){
     const L=S.abituali.slice().sort((a,b)=>b.volte-a.volte);
     h=`<div class="tool"><button class="chip" id="gest" aria-pressed="${gestione}">${gestione?"Fatto":"Togli dagli abituali"}</button></div><div class="chips${gestione?" gest":""}" id="abiChips">`+
@@ -944,19 +998,32 @@ $("#scanChiudi").addEventListener("click",chiudiScanner);
 $("#scanMan").addEventListener("submit",e=>{e.preventDefault();const c=$("#scanNum").value.replace(/\D/g,"");if(c.length<8){notaScan("Servono almeno 8 cifre.");return}chiudiScanner();codiceLetto(c)});
 
 let ultimoErroreProdotto="";
+/* Firebase: il nome del prodotto si chiede direttamente agli archivi aperti (prima alimenti, poi cosmetici) */
+async function prodottoOFF(ean,signal){
+  ean=String(ean||"").replace(/\D/g,"");if(ean.length<8||ean.length>14)return null;
+  for(const b of["https://world.openfoodfacts.org","https://world.openbeautyfacts.org"]){
+    const r=await fetch(b+"/api/v2/product/"+ean+".json?fields=product_name,product_name_it,generic_name_it,generic_name,brands,categories_tags",{signal});
+    if(!r.ok)continue;const j=await r.json();if(j.status!==1||!j.product)continue;const p=j.product;
+    const nome=(p.product_name_it||p.product_name||p.generic_name_it||p.generic_name||"").trim();if(!nome)continue;
+    return{trovato:true,nome,marca:String(p.brands||"").split(",")[0].trim(),generico:(p.generic_name_it||p.generic_name||"").trim(),
+      categorie:(p.categories_tags||[]).slice(0,12).map(x=>String(x).replace(/^[a-z]{2}:/,"").replace(/-/g," "))}}
+  return null;
+}
 async function cercaProdotto(ean){
   ultimoErroreProdotto="";
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+  if(FB){try{return await prodottoOFF(ean,ac.signal)}catch(e){ultimoErroreProdotto="ricerca non riuscita ("+(e.name==="AbortError"?"tempo scaduto":e.message)+")";return null}finally{clearTimeout(tm)}}
   try{const r=await fetch(URL_SCRIPT+"?api=prodotto&pin="+encodeURIComponent(PIN)+"&ean="+ean+"&t="+Date.now(),{signal:ac.signal});const j=await r.json();
     if(j&&j.trovato)return j;if(j&&j.errore)ultimoErroreProdotto=j.errore;return null}
   catch(e){ultimoErroreProdotto="ricerca non riuscita ("+(e.name==="AbortError"?"tempo scaduto":e.message)+")";return null}finally{clearTimeout(tm)}
 }
 async function codiceLetto(cod){
   cod=String(cod).replace(/\D/g,"");
-  const noto=(S.codici||[]).find(c=>c[0]===cod);
+  let noto=(S.codici||[]).find(c=>c[0]===cod);
+  if(!noto&&FB&&navigator.onLine){try{noto=await BE.codice(cod);if(noto)(S.codici=S.codici||[]).push(noto)}catch(e){}}   /* imparato da un altro telefono */
   if(noto){if(aperto(noto[1]))toast(`“${noto[1]}” è già in lista`);else{addItem(noto[1],"",noto[2]);toast(`Aggiunto “${noto[1]}”`)}return}
   let prod=null;
-  if(navigator.onLine&&URL_SCRIPT){toast("Cerco il prodotto…");prod=await cercaProdotto(cod)}
+  if(navigator.onLine&&SERVER){toast("Cerco il prodotto…");prod=await cercaProdotto(cod)}
   mostraScelta(cod,prod);
 }
 let scelta=null;
@@ -1237,14 +1304,13 @@ const giornoTxt=ms=>{const d=new Date(ms);return`${GG[d.getDay()]} ${d.getDate()
 const giornoKey=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let caricando=false;
 async function caricaStorico(){
-  if(caricando||!PIN||!URL_SCRIPT||!navigator.onLine)return;
+  if(caricando||!PIN||!SERVER||!navigator.onLine)return;
   caricando=true;
   try{
     /* versione già nota (al massimo di 24 ore fa): se lo storico sul foglio non è cambiato non riscarico nulla */
     let nota={};try{nota=JSON.parse(localStorage.getItem("spesa.stoVer:"+PIN)||"{}")}catch(e){}
     const ver=nota.v&&Date.now()-nota.t<864e5?"&ver="+encodeURIComponent(nota.v):"";
-    const r=await fetch(URL_SCRIPT+"?api=storico&pin="+encodeURIComponent(PIN)+ver+"&t="+Date.now());
-    const j=await r.json();
+    const j=FB?await BE.storico(PIN,nota.v&&Date.now()-nota.t<864e5?nota.v:""):await(await fetch(URL_SCRIPT+"?api=storico&pin="+encodeURIComponent(PIN)+ver+"&t="+Date.now())).json();
     if(j.acquisti){try{localStorage.setItem("spesa.stoVer:"+PIN,JSON.stringify({v:j.ver,t:Date.now()}))}catch(e){}
       const inAttesa=new Set(Q.filter(o=>o.fn==="compra"||o.fn==="ripristinaAcquisto").map(o=>String(o.fn==="compra"?o.args[0]:o.args[0][0])));   /* non ancora sul foglio */
       const annullati=new Set(Q.filter(o=>o.fn==="annullaCompra"||o.fn==="eliminaAcquisto").map(o=>String(o.args[0])));
@@ -1297,11 +1363,64 @@ const acqMese=()=>H.filter(x=>chiaveMese(new Date(x[1]))===meseSel).sort((a,b)=>
 const titMese=()=>{const t=MESI[meseSel%12]+" "+Math.floor(meseSel/12);return t};
 const nGiorni=M=>new Set(M.map(x=>giornoKey(x[1]))).size;
 const plur=(n,s,p)=>n+" "+(n===1?s:p);
-let mailM=[];
+let mailM=[],mailCome="";
+/* ---------- file Excel (.xlsx) creato sul telefono, senza server ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipBlob(files,tipo){const enc=new TextEncoder(),parti=[],centr=[];let off=0;
+  const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){const nm=enc.encode(f.nome),dati=enc.encode(f.testo),c=crc32(dati);
+    const h=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,tm,2],[12,dt,2],[14,c,4],[18,dati.length,4],[22,dati.length,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,l])=>l===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+    parti.push(h.buffer,nm,dati);
+    const z=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,tm,2],[14,dt,2],[16,c,4],[20,dati.length,4],[24,dati.length,4],[28,nm.length,2],[42,off,4]].forEach(([o,v,l])=>l===4?z.setUint32(o,v,true):z.setUint16(o,v,true));
+    centr.push(z.buffer,nm);off+=30+nm.length+dati.length}
+  const lc=centr.reduce((t,x)=>t+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,lc,true);e.setUint32(16,off,true);
+  return new Blob([...parti,...centr,e.buffer],{type:tipo});
+}
+/* fogli: [{nome, col:[larghezze], righe:[[valori]], stili:[stile per riga: 0 normale, 1 grassetto, 2 intestazione verde, 3 giornata grigia], blocca}] */
+function xlsxBlob(fogli){
+  const x=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',XR='xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',T='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const files=fogli.map((f,i)=>({nome:`xl/worksheets/sheet${i+1}.xml`,testo:T+`<worksheet ${NS}><sheetViews><sheetView workbookViewId="0">${f.blocca?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':""}</sheetView></sheetViews><cols>${f.col.map((w,j)=>`<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>`+
+    f.righe.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>{const ref=String.fromCharCode(65+ci)+(ri+1),st=f.stili[ri]||0;
+      return typeof v==="number"?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join("")+`</row>`).join("")+`</sheetData></worksheet>`}));
+  const n=fogli.length;
+  files.push(
+    {nome:"[Content_Types].xml",testo:T+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`+fogli.map((f,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")+`</Types>`},
+    {nome:"_rels/.rels",testo:T+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {nome:"xl/workbook.xml",testo:T+`<workbook ${NS} ${XR}><sheets>`+fogli.map((f,i)=>`<sheet name="${x(f.nome.replace(/[\[\]:*?\/\\]/g," ").slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")+`</sheets></workbook>`},
+    {nome:"xl/_rels/workbook.xml.rels",testo:T+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+fogli.map((f,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")+`<Relationship Id="rId${n+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {nome:"xl/styles.xml",testo:T+`<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9EAD3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F3F3"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`});
+  return zipBlob(files,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+}
+const GGL=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const maiu=t=>t.charAt(0).toUpperCase()+t.slice(1);
+/* Storico del mese in Excel: si condivide (Gmail, WhatsApp, Drive…) o, se il telefono non lo permette, si scarica */
+async function esportaMese(M,t){
+  const Tit=maiu(t),righe=[["Giorno","Articolo","Quantità","Reparto"]],stili=[2],per={};let g="";
+  for(const x of M.slice().sort((a,b)=>a[1]-b[1])){const d=new Date(x[1]),k=giornoKey(x[1]);
+    if(k!==g){g=k;const n=M.filter(y=>giornoKey(y[1])===k).length;righe.push([maiu(`${GGL[d.getDay()]} ${d.getDate()} ${t}`)+" — "+plur(n,"articolo","articoli"),"","",""]);stili.push(3)}
+    righe.push(["",x[2],x[3]||"",x[4]||"Altro"]);stili.push(0);per[x[4]||"Altro"]=(per[x[4]||"Altro"]||0)+1}
+  const rr=[["Reparto","Articoli"]].concat(Object.keys(per).sort((a,b)=>per[b]-per[a]).map(c=>[c,per[c]])).concat([["Totale",M.length]]);
+  const blob=xlsxBlob([{nome:Tit,col:[34,32,12,24],righe,stili,blocca:true},{nome:"Riepilogo",col:[30,12],righe:rr,stili:rr.map((_,i)=>i===0?2:i===rr.length-1?1:0)}]);
+  const nome=`Storico spesa ${Tit}.xlsx`,file=new File([blob],nome,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:"Storico spesa · "+Tit,text:`Storico spesa · ${Tit}: ${plur(M.length,"articolo","articoli")} in ${plur(nGiorni(M),"giornata","giornate")}.`});return"condiviso"}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return"scaricato";
+}
 function passoMail(p){const box=$("#mailBox"),az=$("#mailAz"),M=mailM,t=titMese(),ind=$("#mailInd").value.trim();
   $("#mailErr").textContent="";$("#mailPasso1").hidden=p!==1;$("#mailChiudi").hidden=p===3||p===5;box.hidden=false;
-  $("#mailTit").textContent=p===3?"Inviato ✓":p===5?"Archiviati ✓":"Inviami storico di "+t;
+  $("#mailTit").textContent=p===3?(FB?"File pronto ✓":"Inviato ✓"):p===5?"Archiviati ✓":(FB?"Storico di ":"Inviami storico di ")+t;
+  if(FB)$("#mailPasso1").hidden=true;
   const quanti=`${plur(M.length,"articolo","articoli")} in ${plur(nGiorni(M),"giornata","giornate")}`;
+  if(p===1&&FB){$("#mailNota").textContent=`Preparo un file Excel con ${quanti}, divisi per giornata. Poi scegli tu come mandarlo: Gmail, WhatsApp, Drive…`;
+    az.innerHTML=`<button type="button" data-m="esporta">Crea e condividi</button>`;return}
+  if(p===3&&FB){$("#mailNota").innerHTML=`${mailCome==="scaricato"?"Il file è stato scaricato sul telefono (cartella Download).":"Il file è stato condiviso."}<br><br>Vuoi togliere ${M.length===1?"questo acquisto":`questi ${M.length} acquisti`} dall'app? Non li vedrai più nello Storico, ma restano conservati (archiviati) nel database.`;
+    az.innerHTML=`<button type="button" class="sec" data-m="tieni">No, tienili</button><button type="button" class="rosso" data-m="elimina">Toglili dall'app</button>`;return}
+  if(p===5&&FB){$("#mailNota").textContent=`Lo storico di ${t} non è più nell'app; resta archiviato nel database.`;
+    az.innerHTML=`<button type="button" data-m="tieni">Chiudi</button>`;return}
   if(p===1){$("#mailNota").textContent=`Ti mando ${quanti}, divisi per giornata, in un file Excel. A quale indirizzo?`;
     az.innerHTML=`<button type="button" data-m="avanti">Avanti</button>`;setTimeout(()=>$("#mailInd").focus(),50)}
   if(p===2){$("#mailNota").innerHTML=`Confermi l'invio di <b>${quanti}</b> di ${esc(t)} a <b>${esc(ind)}</b>?`;
@@ -1313,7 +1432,7 @@ function passoMail(p){const box=$("#mailBox"),az=$("#mailAz"),M=mailM,t=titMese(
 }
 $("#mailBtn").addEventListener("click",()=>{
   mailM=acqMese();if(!mailM.length)return toast("Nessun acquisto in questo mese.");
-  if(!navigator.onLine)return toast("Per inviare l'e-mail serve la connessione.");
+  if(!FB&&!navigator.onLine)return toast("Per inviare l'e-mail serve la connessione.");
   try{$("#mailInd").value=localStorage.getItem("spesa.mail")||""}catch(e){}
   passoMail(1)});
 $("#mailForm").addEventListener("submit",e=>{e.preventDefault();$("#mailAz [data-m=avanti]").click()});
@@ -1323,6 +1442,10 @@ $("#mailAz").addEventListener("click",async e=>{const b=e.target.closest("[data-
     if(!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(ind)){$("#mailErr").textContent="Scrivi un indirizzo e-mail valido.";$("#mailInd").focus();return}
     return passoMail(2)}
   if(m==="indietro")return passoMail(1);
+  if(m==="esporta"){b.disabled=true;b.textContent="Creo il file…";
+    try{mailCome=await esportaMese(mailM,titMese());passoMail(3)}
+    catch(x){b.disabled=false;b.textContent="Crea e condividi";if(x.name!=="AbortError")$("#mailErr").textContent="Non riesco a creare il file: "+x.message}
+    return}
   if(m==="tieni"){$("#mailBox").hidden=true;return}
   if(m==="invia"){const ind=$("#mailInd").value.trim();
     $("#mailAz").querySelectorAll("button").forEach(x=>x.disabled=true);b.textContent="Invio in corso…";$("#mailChiudi").hidden=true;
@@ -1334,6 +1457,7 @@ $("#mailAz").addEventListener("click",async e=>{const b=e.target.closest("[data-
   if(m==="elimina"){const ids=mailM.map(x=>x[0]),via=new Set(ids);
     H=H.filter(x=>!via.has(x[0]));salvaStorico();op("eliminaAcquisti",ids);renderStorico();passoMail(5)}
 });
+if(FB)$("#mailBtn").textContent="📤 Esporta storico mese (Excel)";
 $("#mPrev").addEventListener("click",()=>{meseSel--;renderStorico()});
 $("#mNext").addEventListener("click",()=>{meseSel++;renderStorico()});
 $("#cerca").addEventListener("input",renderUltime);
@@ -1352,7 +1476,8 @@ function modoLogin(n){nuovo=n;
   $("#lSub").textContent=n?"Avrai una lista tutta tua. Per condividerla, dai il PIN a chi fa la spesa con te.":"Scrivi il tuo PIN per aprire la tua lista.";
   $("#lNuovo").hidden=$("#lConf").hidden=!n;$("#lBtn").textContent=n?"Crea e entra":"Entra";
   $("#lSwitch").textContent=n?"Ho già un PIN: entra":"Sono nuovo: crea il mio PIN";$("#lErr").textContent=""}
-function mostraLogin(msg){$("#app").hidden=true;$("#login").hidden=false;modoLogin(false);
+function mostraLogin(msg){if(FB){mostraFbLogin(msg);return}
+  $("#app").hidden=true;$("#login").hidden=false;modoLogin(false);
   $("#lErr").textContent=msg||(URL_SCRIPT?"":"Manca l'URL dello script, oppure il file config.js contiene un errore (usa le virgolette dritte \").");$("#lPin").value="";$("#lPin").focus()}
 $("#lSwitch").addEventListener("click",()=>modoLogin(!nuovo));
 $("#login").addEventListener("submit",async e=>{e.preventDefault();
@@ -1373,6 +1498,117 @@ $("#login").addEventListener("submit",async e=>{e.preventDefault();
   }catch(x){err.textContent=x.codice?x.message:"Connessione non riuscita: "+(x.rete?"lo script non è raggiungibile (rete instabile, URL in config.js sbagliato o accesso non impostato su «Chiunque»)":x.message)}
   $("#lBtn").disabled=false;
 });
+/* ---------- accesso con account Google (Firebase) ---------- */
+const fbErr=t=>{$("#fbErr").textContent=t||""};
+async function mostraFbLogin(msg){
+  $("#app").hidden=true;$("#login").hidden=true;$("#fbLogin").hidden=false;
+  $("#fbPasso1").hidden=false;$("#fbPasso2").hidden=true;fbErr(msg);
+  $("#fbImpRiga").hidden=!URL_SCRIPT;
+  try{await BE.init()}catch(e){fbErr(navigator.onLine?"Non riesco a caricare Firebase: "+e.message:"Serve la connessione per entrare la prima volta su questo telefono.");return}
+  if(BE.conto()&&!msg)dopoAccesso();
+}
+async function dopoAccesso(){
+  const u=BE.conto();if(!u)return;
+  fbErr("Cerco la tua lista…");
+  try{const l=await BE.miaLista();
+    if(l){fbErr();return entraFb(l)}
+    fbErr();$("#fbPasso1").hidden=true;$("#fbPasso2").hidden=false;
+    $("#fbCiao").textContent="Ciao"+(u.nome?" "+u.nome.split(" ")[0]:"")+"!";
+    $("#fbChi").textContent="Accesso come "+(u.email||u.nome)+". Crea la tua lista oppure entra in quella di qualcun altro.";
+    if(!$("#fbNome").value)$("#fbNome").value=(u.nome||"").split(" ")[0]||"";
+  }catch(e){fbErr("Non riesco a leggere i tuoi dati: "+e.message)}
+}
+async function entraFb(l){NOME=l.nome;try{localStorage.setItem("spesa.nome",NOME)}catch(e){}$("#fbLogin").hidden=true;await entra(l.lid,null)}
+const occupato=(b,t)=>{b.disabled=!!t;if(t){b.dataset.t=b.dataset.t||b.innerHTML;b.textContent=t}else if(b.dataset.t){b.innerHTML=b.dataset.t;delete b.dataset.t}};
+$("#fbGoogle").addEventListener("click",async e=>{const b=e.currentTarget;
+  if(!navigator.onLine)return fbErr("Serve la connessione per accedere.");
+  occupato(b,"Accesso in corso…");fbErr();
+  try{const u=await BE.accedi();if(u)await dopoAccesso()}catch(x){fbErr("Accesso non riuscito: "+x.message)}
+  occupato(b)});
+$("#fbAltro").addEventListener("click",async()=>{await BE.esci();$("#fbPasso1").hidden=false;$("#fbPasso2").hidden=true;fbErr()});
+$("#fbImp").addEventListener("change",e=>{$("#fbImpPin").hidden=!e.target.checked;if(e.target.checked)$("#fbPin").focus()});
+/* dati della vecchia app (foglio Google, con il PIN) da copiare nella lista nuova */
+async function vecchiDati(pin){
+  const get=async q=>{const r=await fetch(URL_SCRIPT+"?api="+q+"&pin="+encodeURIComponent(pin)+"&t="+Date.now());const j=await r.json();if(j.errore)throw new Error(j.errore);return j};
+  const st=await get("stato"),sto=await get("storico");return{st,acq:sto.acquisti||[]};
+}
+$("#fbCrea").addEventListener("click",async e=>{const b=e.currentTarget,nome=$("#fbNome").value.trim();
+  if(!nome)return fbErr("Scrivi il nome della lista (per esempio il tuo nome).");
+  if(!navigator.onLine)return fbErr("Serve la connessione.");
+  const imp=$("#fbImp").checked&&!$("#fbImpRiga").hidden,pin=$("#fbPin").value.trim();
+  let vecchi=null;
+  if(imp){
+    if(!/^\d{4,8}$/.test(pin))return fbErr("Scrivi il PIN della vecchia app (da 4 a 8 cifre).");
+    let cp=null;try{cp=JSON.parse(localStorage.getItem("spesa.copia:"+pin))}catch(x){}
+    if(cp&&Array.isArray(cp.Q)&&cp.Q.length)return fbErr(`Su questo telefono ci sono ${cp.Q.length} modifiche della vecchia app non ancora arrivate al foglio Google: senza copiarle rischi di perderle. Riapri la vecchia versione e sincronizza, poi riprova.`);
+    occupato(b,"Leggo i dati della vecchia app…");
+    try{vecchi=await vecchiDati(pin)}catch(x){occupato(b);return fbErr("Non riesco a leggere i dati della vecchia app: "+x.message)}
+  }
+  occupato(b,"Creo la lista…");fbErr();
+  try{const l=await BE.creaLista(nome);
+    if(vecchi){occupato(b,"Copio i dati…");const r=await BE.importa(l.lid,vecchi.st,vecchi.acq);
+      toast(`Copiati ${plur(r.articoli,"articolo","articoli")} in lista, ${plur(r.acquisti,"acquisto","acquisti")} nello storico e ${plur(r.menu,"menu","menu")}`)}
+    occupato(b);await entraFb(l);
+  }catch(x){occupato(b);fbErr("Non riesco a creare la lista: "+x.message)}
+});
+$("#fbEntra").addEventListener("click",async e=>{const b=e.currentTarget,cod=$("#fbCod").value;
+  if(!navigator.onLine)return fbErr("Serve la connessione.");
+  occupato(b,"Entro…");fbErr();
+  try{const l=await BE.entraInvito(cod);occupato(b);await entraFb(l);toast(`Sei entrato nella lista «${l.nome}»`)}
+  catch(x){occupato(b);fbErr(x.message)}
+});
+$("#fbCod").addEventListener("keydown",e=>{if(e.key==="Enter")$("#fbEntra").click()});
+
+/* ---------- tempo reale: le modifiche fatte da un altro telefono arrivano da sole ---------- */
+let stopAscolto=null;
+function fermaAscolto(){if(stopAscolto){try{stopAscolto()}catch(e){}stopAscolto=null}}
+async function avviaAscolto(){
+  if(!FB||!PIN||document.hidden||!navigator.onLine||stopAscolto)return;
+  try{await BE.init()}catch(e){return}
+  if(!BE.conto()||stopAscolto||!PIN)return;
+  const lid=PIN,firma=L=>JSON.stringify(L.map(x=>[x.id,x.nome,x.qta,x.reparto,!!x.preso,!!x.urgente,(x.etichette||[]).join(",")]).sort());
+  stopAscolto=BE.ascolta(lid,arts=>{
+    if(lid!==PIN||Q.length||inVolo)return;                  /* ho modifiche mie in viaggio: arriveranno con la sincronizzazione */
+    if(firma(arts)===firma(S.articoli))return;
+    S.articoli=arts;salva();render();
+  });
+}
+if(FB){
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)fermaAscolto();else avviaAscolto()});
+  window.addEventListener("online",avviaAscolto);
+}
+
+/* ---------- pannello «Condividi lista» ---------- */
+let condDati=null,condArmato="";
+async function apriCond(forza){const p=$("#cond");
+  if(!forza){p.hidden=!p.hidden;$("#condBtn").setAttribute("aria-expanded",!p.hidden);if(p.hidden)return}
+  if(!navigator.onLine){p.innerHTML=`<p class="nota">Serve la connessione per vedere chi usa la lista.</p>`;return}
+  if(!forza)p.innerHTML=`<p class="nota">Carico…</p>`;
+  try{condDati=await BE.condivisione(PIN);disegnaCond()}catch(e){p.innerHTML=`<p class="nota">Non riesco a leggere i dati: ${esc(e.message)}</p>`}
+  if(!forza)p.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function disegnaCond(){const c=condDati,cod=c.invito,u=BE.conto()||{};condArmato="";
+  $("#cond").innerHTML=`<p class="nota">Chi ha questo codice entra nella lista <b>${esc(c.nome)}</b> con il suo account Google e può vederla e modificarla.</p>
+    <div class="codice">${esc(cod.slice(0,4))} ${esc(cod.slice(4))}</div>
+    <div class="mailAz"><button type="button" data-c="invia">Invia l'invito</button><button type="button" class="sec" data-c="copia">Copia codice</button></div>
+    <h3>Chi usa la lista</h3>
+    <ul class="membri">${c.membri.map(m=>`<li><span><b>${esc(m.nome||m.email)}</b>${m.capo?" · proprietario":""}${m.io?" · tu":""}<small>${esc(m.email)}</small></span>${c.proprietario&&!m.io?`<button type="button" data-togli="${esc(m.uid)}">Togli</button>`:""}</li>`).join("")}</ul>
+    ${c.proprietario?`<button type="button" class="alt" data-c="nuovo">Cambia codice d'invito</button>`:""}
+    <p class="nota">Sei entrato come ${esc(u.email||u.nome||"")}.</p>`;
+}
+$("#condBtn").addEventListener("click",()=>apriCond(false));
+$("#cond").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!condDati)return;const c=condDati;
+  const testo=`Ti invito nella mia lista della spesa «${c.nome}».\n1) Apri ${location.origin+location.pathname}\n2) Tocca «Accedi con Google»\n3) Scegli «Entra in una lista condivisa» e scrivi il codice: ${c.invito}`;
+  if(b.dataset.c==="invia"){if(navigator.share){try{await navigator.share({title:"Lista della spesa",text:testo})}catch(x){}return}
+    try{await navigator.clipboard.writeText(testo);toast("Invito copiato: incollalo in un messaggio")}catch(x){toast("Codice: "+c.invito)}return}
+  if(b.dataset.c==="copia"){try{await navigator.clipboard.writeText(c.invito);toast("Codice copiato")}catch(x){toast("Codice: "+c.invito)}return}
+  const az=b.dataset.c==="nuovo"?"nuovo":b.dataset.togli?"togli:"+b.dataset.togli:"";if(!az)return;
+  if(condArmato!==az){condArmato=az;b.textContent=az==="nuovo"?"Tocca di nuovo: il codice attuale smette di funzionare":"Tocca di nuovo per togliere";return}
+  b.disabled=true;
+  try{if(az==="nuovo")await BE.cambiaInvito(PIN);else await BE.togliMembro(PIN,b.dataset.togli);await apriCond(true);toast(az==="nuovo"?"Nuovo codice d'invito pronto":"Tolto dalla lista")}
+  catch(x){b.disabled=false;toast("Non riuscito: "+x.message)}
+});
+
 /* dati di un PIN già presenti sul telefono? (copia istantanea o database dell'app) */
 async function datiLocali(pin){
   try{const cp=JSON.parse(localStorage.getItem("spesa.copia:"+pin));if(cp&&cp.S&&Array.isArray(cp.S.articoli))return{nome:cp.nome||""}}catch(e){}
@@ -1390,6 +1626,8 @@ async function entra(pin,st){
   $("#login").hidden=true;$("#app").hidden=false;path=[];
   if(st&&!Q.length)applica(st);else{aggiornaReparti();render()}
   sync();sincronizza(!!st);           /* se ho appena ricevuto lo stato dal foglio, invio solo l'eventuale coda */
+  $("#condBtn").hidden=!FB;$("#cond").hidden=true;
+  if(FB)avviaAscolto();
   if(!$("#vSto").hidden){renderStorico();caricaStorico()}
 }
 let esciArmato=0;
@@ -1398,6 +1636,7 @@ function esci(msg,forza){
     toast(`${Q.length} modifiche non ancora inviate: tocca di nuovo Esci per uscire comunque (restano sul telefono e partono quando rientri)`);sincronizza();return}
   esciArmato=0;inVolo=false;ultimoErrore="";intoppo="";
   if(modoSpesa)impostaModo(false);
+  if(FB){fermaAscolto();BE.esci()}
   PIN="";NOME="";try{localStorage.removeItem("spesa.pin");localStorage.removeItem("spesa.nome")}catch(e){}
   S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:""};Q=[];H=[];occSel=null;occMod=false;mostraLogin(msg);
 }
@@ -1409,6 +1648,10 @@ scheda(t0);
 (async()=>{
   await DB.apri();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if(FB&&/^\d{4,8}$/.test(PIN)){             /* telefono che usava la vecchia app con il PIN: propongo di copiarne i dati */
+    $("#fbPin").value=PIN;$("#fbImp").checked=true;$("#fbImpPin").hidden=false;
+    PIN="";try{localStorage.removeItem("spesa.pin")}catch(e){}
+  }
   if(PIN)entra(PIN,null);else mostraLogin();
 })();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});

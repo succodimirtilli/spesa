@@ -2,8 +2,8 @@
    debolissima, come nei supermercati) e intanto, se c'è rete, scarica in silenzio la versione
    nuova, che si vedrà all'apertura successiva.
    Quando modifichi i file dell'app, cambia VERSIONE (es. spesa-v15). */
-const VERSIONE = 'spesa-v32';
-const FILE = ['./', 'index.html', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const VERSIONE = 'spesa-v33';
+const FILE = ['./', 'index.html', 'config.js', 'backend.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
@@ -17,7 +17,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   // i dati (script Google) non passano mai dalla cache: li gestisce l'app con la sua coda
   if (e.request.method !== 'GET' || u.hostname.endsWith('google.com') || u.hostname.endsWith('googleusercontent.com')) return;
-  const nostro = u.origin === location.origin, font = /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+  const nostro = u.origin === location.origin, font = /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname) ||
+        (u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/'));   // caratteri e programma Firebase
   if (!nostro && !font) return;
   e.respondWith((async () => {
     const c = await caches.open(VERSIONE);
