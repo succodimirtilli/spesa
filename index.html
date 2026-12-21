@@ -665,7 +665,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-const RELEASE="3.0";   /* da aggiornare a ogni rilascio */
+const RELEASE="3.0.1";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=SERVER;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -1540,7 +1540,12 @@ $("#fbCrea").addEventListener("click",async e=>{const b=e.currentTarget,nome=$("
   if(imp){
     if(!/^\d{4,8}$/.test(pin))return fbErr("Scrivi il PIN della vecchia app (da 4 a 8 cifre).");
     let cp=null;try{cp=JSON.parse(localStorage.getItem("spesa.copia:"+pin))}catch(x){}
-    if(cp&&Array.isArray(cp.Q)&&cp.Q.length)return fbErr(`Su questo telefono ci sono ${cp.Q.length} modifiche della vecchia app non ancora arrivate al foglio Google: senza copiarle rischi di perderle. Riapri la vecchia versione e sincronizza, poi riprova.`);
+    /* modifiche della vecchia app rimaste sul telefono e mai arrivate al foglio: le mando adesso, così non si perdono */
+    if(cp&&Array.isArray(cp.Q)&&cp.Q.length){occupato(b,"Invio al foglio le ultime modifiche…");
+      try{for(let i=0;i<cp.Q.length;i+=10){const r=await fetch(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin,ops:cp.Q.slice(i,i+10)})});
+          const j=await r.json();if(j.errore)throw new Error(j.errore)}
+        cp.Q=[];try{localStorage.setItem("spesa.copia:"+pin,JSON.stringify(cp))}catch(x){}DB.scrivi("coda:"+pin,{t:Date.now(),q:[]});
+      }catch(x){occupato(b);return fbErr("Non riesco a mandare al foglio le ultime modifiche della vecchia app: "+x.message+". Riprova con una connessione migliore.")}}
     occupato(b,"Leggo i dati della vecchia app…");
     try{vecchi=await vecchiDati(pin)}catch(x){occupato(b);return fbErr("Non riesco a leggere i dati della vecchia app: "+x.message)}
   }
