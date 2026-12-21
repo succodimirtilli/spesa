@@ -665,7 +665,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-const RELEASE="3.0.1";   /* da aggiornare a ogni rilascio */
+const RELEASE="3.0.2";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=SERVER;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -1405,8 +1405,10 @@ async function esportaMese(M,t){
   const rr=[["Reparto","Articoli"]].concat(Object.keys(per).sort((a,b)=>per[b]-per[a]).map(c=>[c,per[c]])).concat([["Totale",M.length]]);
   const blob=xlsxBlob([{nome:Tit,col:[34,32,12,24],righe,stili,blocca:true},{nome:"Riepilogo",col:[30,12],righe:rr,stili:rr.map((_,i)=>i===0?2:i===rr.length-1?1:0)}]);
   const nome=`Storico spesa ${Tit}.xlsx`,file=new File([blob],nome,{type:blob.type});
+  /* Chrome su Android non lascia condividere i file Excel (risponde «Permission denied»): in quel caso lo scarico */
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    await navigator.share({files:[file],title:"Storico spesa · "+Tit,text:`Storico spesa · ${Tit}: ${plur(M.length,"articolo","articoli")} in ${plur(nGiorni(M),"giornata","giornate")}.`});return"condiviso"}
+    try{await navigator.share({files:[file],title:"Storico spesa · "+Tit,text:`Storico spesa · ${Tit}: ${plur(M.length,"articolo","articoli")} in ${plur(nGiorni(M),"giornata","giornate")}.`});return"condiviso"}
+    catch(e){if(e.name==="AbortError")throw e}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return"scaricato";
 }
@@ -1417,7 +1419,7 @@ function passoMail(p){const box=$("#mailBox"),az=$("#mailAz"),M=mailM,t=titMese(
   const quanti=`${plur(M.length,"articolo","articoli")} in ${plur(nGiorni(M),"giornata","giornate")}`;
   if(p===1&&FB){$("#mailNota").textContent=`Preparo un file Excel con ${quanti}, divisi per giornata. Poi scegli tu come mandarlo: Gmail, WhatsApp, Drive…`;
     az.innerHTML=`<button type="button" data-m="esporta">Crea e condividi</button>`;return}
-  if(p===3&&FB){$("#mailNota").innerHTML=`${mailCome==="scaricato"?"Il file è stato scaricato sul telefono (cartella Download).":"Il file è stato condiviso."}<br><br>Vuoi togliere ${M.length===1?"questo acquisto":`questi ${M.length} acquisti`} dall'app? Non li vedrai più nello Storico, ma restano conservati (archiviati) nel database.`;
+  if(p===3&&FB){$("#mailNota").innerHTML=`${mailCome==="scaricato"?`Il file <b>Storico spesa ${esc(maiu(t))}.xlsx</b> è nella cartella <b>Download</b> del telefono: da Gmail o WhatsApp allegalo con la graffetta 📎, oppure aprilo con Fogli o Excel.`:"Il file è stato condiviso."}<br><br>Vuoi togliere ${M.length===1?"questo acquisto":`questi ${M.length} acquisti`} dall'app? ${M.length===1?"Non lo vedrai":"Non li vedrai"} più nello Storico, ma ${M.length===1?"resta conservato (archiviato)":"restano conservati (archiviati)"} nel database.`;
     az.innerHTML=`<button type="button" class="sec" data-m="tieni">No, tienili</button><button type="button" class="rosso" data-m="elimina">Toglili dall'app</button>`;return}
   if(p===5&&FB){$("#mailNota").textContent=`Lo storico di ${t} non è più nell'app; resta archiviato nel database.`;
     az.innerHTML=`<button type="button" data-m="tieni">Chiudi</button>`;return}
