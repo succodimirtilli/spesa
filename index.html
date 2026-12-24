@@ -300,6 +300,21 @@ body.spesa .nm .tag{font-size:15px}
 .formale .foot{font-size:12px;letter-spacing:.03em}
 /* in modalità spesa restano le scritte grandi */
 .formale body.spesa .nm{font-size:22px}.formale body.spesa .nm .sv{font-size:16px}.formale body.spesa .rep h2{font-size:19px}.formale body.spesa .mspesa{font-size:16px}
+/* modifica voci e sottovoci */
+.edNota{color:var(--mute);font-size:14px;margin:0 0 10px}
+.tile.edT{cursor:pointer;padding-top:26px}
+.edB{position:absolute;top:-9px;right:-3px;display:flex;gap:4px}
+.edB button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;padding:0;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.edB button.x{color:#fff;background:var(--red);border-color:var(--red);font-weight:700}
+.edB button.x.off{opacity:.35}
+.edBox{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;margin-top:14px}
+.edBox h3{margin:0 0 6px;font-size:17px}
+.edBox label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.edBox input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:17px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.edIco{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:200px;overflow-y:auto;padding:2px}
+.edIco button{height:44px;font-size:24px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0}
+.edIco button[aria-pressed=true]{border:2px solid var(--green);background:var(--soft)}
+.formale .edBox,.formale .edIco button,.formale .edBox input{border-radius:4px}
 /* cambio scheda con il dito: breve scivolamento */
 @keyframes entraD{from{transform:translateX(36px);opacity:.35}to{transform:none;opacity:1}}
 @keyframes entraS{from{transform:translateX(-36px);opacity:.35}to{transform:none;opacity:1}}
@@ -528,14 +543,16 @@ const FB = !!window.BE, SERVER = FB || !!URL_SCRIPT;
 const ICONE={"Frutta":"🍎","Verdura":"🥦","Carne":"🥩","Pesce":"🐟","Salumi e formaggi":"🧀","Latte, uova e frigo":"🥛","Pane e colazione":"🥖","Pasta, riso e dispensa":"🍝","Surgelati":"🧊","Bevande":"💧","Casa e pulizia":"🧽","Igiene personale":"🧴","Profumeria":"💄","Spezie e aromi":"🌶️","Bio e senza glutine":"🌾","Casa e varie":"🔧","Animali":"🐾","Altro":"🛒",
   /* Farmacia: casetta con croce verde */
   "Farmacia":'<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 14v13h18V14" fill="#fff" stroke="#5f6d62" stroke-width="2.4" stroke-linejoin="round"/><path d="M3.5 15.5 16 4.5l12.5 11" fill="none" stroke="#5f6d62" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 13.5h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#22a046"/></svg>'};
-const ico=c=>ICONE[c]||"🛒";   /* valori fissi del programma, non dati dal foglio */
+/* icona di una voce: quella scelta da voi (solo dall'elenco qui sotto) o quella del programma */
+const ICONE_SCELTA=["🍎","🥕","🥦","🍅","🥔","🍋","🍇","🥩","🍗","🐟","🦐","🧀","🥚","🥛","🧈","🥖","🥐","🍞","🍝","🍕","🍚","🥫","🫙","🫒","🧂","🌶️","🍯","🥜","🍫","🍬","🍪","🍰","🎂","☕","🍵","🧃","💧","🍷","🍺","🥂","🧊","🍦","🍼","👶","🐶","🐱","🐾","🌿","🪴","💐","🧴","🧼","🪥","🧻","🧽","🧹","💊","🩹","💄","🔋","💡","🔧","🛠️","🎁","🎄","🎉","📚","✏️","🧺","🛒"];
+const ico=c=>(S.icone&&ICONE_SCELTA.includes(S.icone[c])&&S.icone[c])||ICONE[c]||"🛒";
 const ABI="Abituali";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chiave=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
 const vibra=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 
-let S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:""};  /* stato locale */
+let S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:"",icone:{}};  /* stato locale */
 let Q=[];                                                 /* coda delle modifiche da mandare */
 let gestione=false,path=[],REP=["Altro"],inVolo=false;
 let H=[],meseSel=null,PIN="",NOME="";  /* H = acquisti [id, ms, articolo, quantità, reparto] */
@@ -593,7 +610,7 @@ async function chiama(ops,corpo,pin,uscita){
 }
 function applica(st){
   S={articoli:st.articoli||[],abituali:st.abituali||[],catalogo:(st.catalogo&&st.catalogo.length)?st.catalogo:S.catalogo,codici:st.codici||S.codici||[],
-     occasioni:st.occasioni||S.occasioni||[],piatti:st.piatti||S.piatti||[],foglio:st.foglio||S.foglio};
+     occasioni:st.occasioni||S.occasioni||[],piatti:st.piatti||S.piatti||[],foglio:st.foglio||S.foglio,icone:st.icone||S.icone||{}};
   if(st.utente&&st.utente!==NOME){NOME=st.utente;try{localStorage.setItem("spesa.nome",NOME)}catch(e){}}
   aggiornaReparti();salva();render();
 }
@@ -670,7 +687,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-const RELEASE="3.1";   /* da aggiornare a ogni rilascio */
+const RELEASE="3.2";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=SERVER;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -693,6 +710,7 @@ function renderLista(){
       return`<section class="rep occRep"><h2><span style="font:inherit;color:inherit">${esc(o.icona)} ${esc(o.nome)}</span><span>${g.length}</span></h2><p class="occRepSub">${eSett(o)?"settimana tipo · ingredienti del giorno":esc(dataTxt(o.data))+" · ingredienti del menu"}</p><ul>${g.map(a=>rigaArt(a,piattiCon(o.id,a.nome))).join("")}</ul></section>`}).join("");
 }
 let scrivo="";  /* "tip" | "art": casella per un nuovo elemento aperta */
+let pan=null;   /* riquadro di modifica voci/sottovoci aperto: {t:"nv"|"mv"|"dv"|"ms"|"ds", v, s, ico} */
 const boxNuovo=ph=>`<form class="nuovoBox" id="nuovoBox" autocomplete="off"><input id="nuovoNome" placeholder="${esc(ph)}" maxlength="60"><button class="btn" type="submit">Salva</button></form>`;
 const chip=(nome,cat)=>`<button class="ch${aperto(nome)?" on":""}" data-n="${esc(nome)}" data-c="${esc(cat)}">${esc(nome)}</button>`;
 let vistaCat="cat";try{vistaCat=localStorage.getItem("spesa.vista")==="az"?"az":"cat"}catch(e){}
@@ -710,7 +728,7 @@ function renderAZ(){
     lettere.map(l=>`<div class="lett" id="lett-${l==="#"?"num":l}"><h3>${l}</h3><div class="chips">${L.filter(x=>iniz(x)===l).map(([n,c])=>chip(n,c)).join("")}</div></div>`).join("");
 }
 $("#vista").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;vistaCat=b.dataset.v;try{localStorage.setItem("spesa.vista",vistaCat)}catch(x){}
-  path=[];gestione=false;scrivo="";renderCatalogo()});
+  path=[];gestione=false;scrivo="";pan=null;renderCatalogo()});
 /* ricerca: articoli che contengono il testo, raggruppati per voce › sottovoce (senza accenti né maiuscole) */
 const piano=x=>chiave(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function renderCerca(q){
@@ -741,8 +759,14 @@ function renderCatalogo(){
   let h="";
   if(!c){
     const cats=REP.filter(x=>S.catalogo.some(r=>r[0]===x));          /* «Altro» compare quando contiene articoli */
-    h=`<div class="grid">`+(S.abituali.length?`<button class="tile" data-go="${ABI}"><span class="e">⭐</span><span class="t">Abituali<span class="s">i più comprati</span></span></button>`:"")+
-      cats.map(x=>{const n=conta(x);return`<button class="tile" data-go="${esc(x)}"><span class="e">${ico(x)}</span><span class="t">${esc(x)}</span>${n?`<span class="n">${n}</span>`:""}</button>`}).join("")+`</div>`;
+    const tileEd=x=>{const n=inLista(x),fisso=x==="Altro";
+      return`<div class="tile edT" data-edv="${esc(x)}"><span class="e">${ico(x)}</span><span class="t">${esc(x)}${n?`<span class="s">${n} in lista</span>`:""}</span>${fisso?"":
+        `<span class="edB"><button type="button" data-edv="${esc(x)}" aria-label="Modifica ${esc(x)}">✎</button><button type="button" class="x${n?" off":""}" data-delv="${esc(x)}" aria-label="Elimina ${esc(x)}">×</button></span>`}</div>`};
+    h=(S.catalogo.length?`<div class="tool"><button class="chip" id="gest" aria-pressed="${gestione}">${gestione?"Fatto":"Modifica voci"}</button></div>`:"")+
+      (gestione?`<p class="edNota">✎ cambia nome o icona · × elimina (solo le voci senza articoli in lista)</p>`:"")+
+      `<div class="grid">`+(!gestione&&S.abituali.length?`<button class="tile" data-go="${ABI}"><span class="e">⭐</span><span class="t">Abituali<span class="s">i più comprati</span></span></button>`:"")+
+      cats.map(x=>{if(gestione)return tileEd(x);const n=conta(x);return`<button class="tile" data-go="${esc(x)}"><span class="e">${ico(x)}</span><span class="t">${esc(x)}</span>${n?`<span class="n">${n}</span>`:""}</button>`}).join("")+
+      (gestione?`<button type="button" class="tile nuovo" data-nuovav="1">+ Nuova voce</button>`:"")+`</div>`+pannelloHtml();
     if(!S.catalogo.length)h=`<div class="empty">${SERVER?"Catalogo in arrivo alla prima connessione…":"Configura lo script per caricare il catalogo."}</div>`;
   }else if(c===ABI){
     const L=S.abituali.slice().sort((a,b)=>b.volte-a.volte);
@@ -750,10 +774,13 @@ function renderCatalogo(){
       (L.length?L.map(x=>chip(x.nome,x.reparto)).join(""):`<span style="color:var(--mute)">Ancora nessuno.</span>`)+`</div>`;
   }else if(!t){
     const tip=[];for(const r of S.catalogo)if(r[0]===c&&!tip.includes(r[1]))tip.push(r[1]);
-    h=`<div class="grid">`+tip.map(x=>{const arts=S.catalogo.filter(r=>r[0]===c&&r[1]===x).map(r=>r[2]);const n=arts.filter(aperto).length;
-      return`<button class="tile sub" data-go="${esc(x)}"><span class="t">${esc(x)}<span class="s">${esc(arts.slice(0,3).join(", "))}${arts.length>3?"…":""}</span></span>${n?`<span class="n">${n}</span>`:""}</button>`}).join("")+
-      (scrivo==="tip"?"":`<button class="tile sub nuovo" data-new="tip">+ Nuova tipologia</button>`)+`</div>`+
-      (scrivo==="tip"?boxNuovo("Nome della nuova tipologia"):"");
+    h=(tip.length?`<div class="tool"><button class="chip" id="gest" aria-pressed="${gestione}">${gestione?"Fatto":"Modifica sottovoci"}</button></div>`:"")+
+      `<div class="grid">`+tip.map(x=>{const arts=S.catalogo.filter(r=>r[0]===c&&r[1]===x).map(r=>r[2]);const n=arts.filter(aperto).length;
+      const dentro=`<span class="t">${esc(x)}<span class="s">${esc(arts.slice(0,3).join(", "))}${arts.length>3?"…":""}</span></span>`;
+      return gestione?`<div class="tile sub edT" data-eds="${esc(x)}">${dentro}<span class="edB"><button type="button" data-eds="${esc(x)}" aria-label="Rinomina ${esc(x)}">✎</button><button type="button" class="x" data-dels="${esc(x)}" aria-label="Elimina ${esc(x)}">×</button></span></div>`
+        :`<button class="tile sub" data-go="${esc(x)}">${dentro}${n?`<span class="n">${n}</span>`:""}</button>`}).join("")+
+      (scrivo==="tip"||gestione?"":`<button class="tile sub nuovo" data-new="tip">+ Nuova sottovoce</button>`)+`</div>`+
+      (scrivo==="tip"?boxNuovo("Nome della nuova sottovoce"):"")+pannelloHtml();
   }else{
     const arts=S.catalogo.filter(r=>r[0]===c&&r[1]===t);
     h=(arts.length?`<div class="tool"><button class="chip" id="gest" aria-pressed="${gestione}">${gestione?"Fatto":"Modifica"}</button></div>`:"")+
@@ -800,12 +827,26 @@ function suChip(e){
 }
 $("#catBody").addEventListener("click",e=>{
   const le=e.target.closest("[data-l]");if(le){const d=$("#lett-"+(le.dataset.l==="#"?"num":le.dataset.l));if(d)d.scrollIntoView({block:"start"});return}
+  const pb=e.target.closest("[data-pan]");
+  if(pb){if(pb.dataset.pan==="no"){pan=null;renderCatalogo()}else eliminaPan();return}
+  const ib=e.target.closest("[data-ico]");
+  if(ib&&pan){pan.ico=ib.dataset.ico;ib.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===ib));return}
+  if(gestione&&!path.length){
+    const dv=e.target.closest("[data-delv]");
+    if(dv){const v=dv.dataset.delv;if(inLista(v))return toast(`Prima togli dalla lista gli articoli di «${v}»`);return apriPan({t:"dv",v})}
+    const ev=e.target.closest("[data-edv]");if(ev&&ev.dataset.edv!=="Altro")return apriPan({t:"mv",v:ev.dataset.edv,ico:ico(ev.dataset.edv).startsWith("<")?"🏠":ico(ev.dataset.edv)});
+    if(e.target.closest("[data-nuovav]"))return apriPan({t:"nv",ico:"🛒"});
+  }
+  if(gestione&&path.length===1){
+    const ds=e.target.closest("[data-dels]");if(ds)return apriPan({t:"ds",v:path[0],s:ds.dataset.dels});
+    const es=e.target.closest("[data-eds]");if(es)return apriPan({t:"ms",v:path[0],s:es.dataset.eds});
+  }
   const tv=e.target.closest("[data-vai]");
-  if(tv){path=[tv.dataset.vai,tv.dataset.sub];$("#catCerca").value="";gestione=false;scrivo="";renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
+  if(tv){path=[tv.dataset.vai,tv.dataset.sub];$("#catCerca").value="";gestione=false;scrivo="";pan=null;renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
   if(e.target.closest("#cercaNuovo")){const q=$("#catCerca").value.trim();$("#catCerca").value="";renderCatalogo();if(q)chiediCategoria([q.charAt(0).toUpperCase()+q.slice(1)]);return}
   const g=e.target.closest("[data-go]");
-  if(g){path.push(g.dataset.go);gestione=false;scrivo="";renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
-  if(e.target.closest("#gest")){gestione=!gestione;scrivo="";renderCatalogo();return}
+  if(g){path.push(g.dataset.go);gestione=false;scrivo="";pan=null;renderCatalogo();$("#bc").scrollIntoView({block:"nearest"});return}
+  if(e.target.closest("#gest")){gestione=!gestione;scrivo="";pan=null;renderCatalogo();return}
   const nw=e.target.closest("[data-new]");
   if(nw){scrivo=nw.dataset.new;renderCatalogo();const i=$("#nuovoNome");i.focus();i.scrollIntoView({block:"center"});return}
   const ch=e.target.closest("#catChips .ch");
@@ -814,8 +855,62 @@ $("#catBody").addEventListener("click",e=>{
     toast(`Tolto dal catalogo “${v[2]}”`,()=>{aggiungiAlCatalogo(v,false)});return}
   suChip(e);
 });
-$("#bc").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){path=path.slice(0,+b.dataset.p);gestione=false;scrivo="";renderCatalogo()}});
-/* nuova tipologia / nuovo articolo */
+$("#bc").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){path=path.slice(0,+b.dataset.p);gestione=false;scrivo="";pan=null;renderCatalogo()}});
+/* ---------- modifica di voci e sottovoci del catalogo ---------- */
+const vociCat=()=>{const r=[];for(const x of S.catalogo)if(!r.includes(x[0]))r.push(x[0]);return r};
+const sottoCat=v=>{const r=[];for(const x of S.catalogo)if(x[0]===v&&!r.includes(x[1]))r.push(x[1]);return r};
+const inLista=c=>S.articoli.filter(a=>!a.preso&&a.reparto===c).length;
+const cap=t=>{t=String(t||"").trim().replace(/\s+/g," ");return t.charAt(0).toUpperCase()+t.slice(1)};
+function pannelloHtml(){if(!pan)return"";
+  const griglia=sel=>`<div class="edIco" role="group" aria-label="Icona">${ICONE_SCELTA.map(x=>`<button type="button" data-ico="${x}" aria-pressed="${x===sel}">${x}</button>`).join("")}</div>`;
+  const az=(ok,rosso)=>`<p class="mailErr" id="edErr" role="alert"></p><div class="mailAz"><button type="button" class="sec" data-pan="no">Annulla</button><button type="${rosso?"button":"submit"}"${rosso?' class="rosso" data-pan="del"':""}>${ok}</button></div>`;
+  const nArt=(v,s)=>S.catalogo.filter(r=>r[0]===v&&(!s||r[1]===s)).length;
+  if(pan.t==="nv")return`<form class="edBox" id="edForm"><h3>Nuova voce</h3><label for="edNome">Nome</label><input id="edNome" maxlength="40" autocomplete="off">
+    <label>Icona</label>${griglia(pan.ico)}<label for="edSotto">Prima sottovoce</label><input id="edSotto" maxlength="40" autocomplete="off" placeholder="per esempio Vini rossi">
+    <label for="edArts">Primi articoli (separati da virgola)</label><input id="edArts" maxlength="400" autocomplete="off" placeholder="per esempio Chianti, Primitivo">${az("Crea voce")}</form>`;
+  if(pan.t==="mv")return`<form class="edBox" id="edForm"><h3>Modifica «${esc(pan.v)}»</h3><label for="edNome">Nome</label><input id="edNome" maxlength="40" autocomplete="off" value="${esc(pan.v)}">
+    <label>Icona</label>${griglia(pan.ico)}${az("Salva")}</form>`;
+  if(pan.t==="ms")return`<form class="edBox" id="edForm"><h3>Rinomina «${esc(pan.s)}»</h3><label for="edNome">Nome della sottovoce</label><input id="edNome" maxlength="40" autocomplete="off" value="${esc(pan.s)}">${az("Salva")}</form>`;
+  if(pan.t==="dv"){const n=nArt(pan.v);return`<div class="edBox"><h3>Eliminare «${esc(pan.v)}»?</h3><p class="edNota">Spariscono dal catalogo le sue ${sottoCat(pan.v).length} sottovoci e ${plur(n,"articolo","articoli")}. Lo storico non cambia.</p>${az("Elimina",true)}</div>`}
+  if(pan.t==="ds"){const n=nArt(pan.v,pan.s),ultima=sottoCat(pan.v).length===1;
+    return`<div class="edBox"><h3>Eliminare «${esc(pan.s)}»?</h3><p class="edNota">Spariscono dal catalogo anche ${n===1?"il suo articolo":`i suoi ${n} articoli`} (${esc(S.catalogo.filter(r=>r[0]===pan.v&&r[1]===pan.s).slice(0,3).map(r=>r[2]).join(", "))}${n>3?"…":""}).${ultima?` È l'ultima sottovoce: sparisce anche la voce «${esc(pan.v)}».`:""} La lista della spesa e lo storico non cambiano.</p>${az("Elimina",true)}</div>`}
+  return"";
+}
+function apriPan(p){pan=p;renderCatalogo();const b=$("#catBody .edBox");if(b){b.scrollIntoView({block:"nearest",behavior:"smooth"});const i=b.querySelector("input");if(i&&p.t!=="mv"&&p.t!=="ms")i.focus()}}
+const edErr=t=>{const e=$("#edErr");if(e)e.textContent=t};
+function salvaPan(){const p=pan;if(!p)return;
+  if(p.t==="nv"){const nome=cap($("#edNome").value),sotto=cap($("#edSotto").value),arts=[...new Set($("#edArts").value.split(/[,;\n]/).map(cap).filter(Boolean))];
+    if(!nome)return edErr("Scrivi il nome della voce.");
+    if(vociCat().some(x=>chiave(x)===chiave(nome))||chiave(nome)===chiave(ABI))return edErr("C'è già una voce con questo nome.");
+    if(!sotto)return edErr("Scrivi la prima sottovoce.");
+    if(!arts.length)return edErr("Scrivi almeno un articolo.");
+    const righe=arts.map(a=>[nome,sotto,a]);let i=S.catalogo.findIndex(r=>r[0]==="Farmacia");if(i<0)i=S.catalogo.length;
+    S.catalogo.splice(i,0,...righe);S.icone=Object.assign({},S.icone,{[nome]:p.ico});aggiornaReparti();
+    pan=null;gestione=false;path=[nome];renderCatalogo();op("nuovaVoce",nome,p.ico,sotto,arts);toast(`Voce «${nome}» creata`);return}
+  if(p.t==="mv"){const nuovo=cap($("#edNome").value),vecchio=p.v;
+    if(!nuovo)return edErr("Scrivi il nome della voce.");
+    if(chiave(nuovo)!==chiave(vecchio)&&(vociCat().some(x=>chiave(x)===chiave(nuovo))||chiave(nuovo)===chiave(ABI)))return edErr("C'è già una voce con questo nome.");
+    if(nuovo===vecchio&&p.ico===ico(vecchio)){pan=null;renderCatalogo();return}
+    S.catalogo.forEach(r=>{if(r[0]===vecchio)r[0]=nuovo});
+    S.articoli.forEach(a=>{if(a.reparto===vecchio)a.reparto=nuovo});S.abituali.forEach(h=>{if(h.reparto===vecchio)h.reparto=nuovo});
+    const ic=Object.assign({},S.icone);delete ic[vecchio];if(ICONE_SCELTA.includes(p.ico))ic[nuovo]=p.ico;S.icone=ic;aggiornaReparti();
+    pan=null;render();op("modificaVoce",vecchio,nuovo,p.ico);toast(nuovo===vecchio?"Icona cambiata":`«${vecchio}» ora si chiama «${nuovo}»`);return}
+  if(p.t==="ms"){const nuovo=cap($("#edNome").value),v=p.v,vecchio=p.s;
+    if(!nuovo)return edErr("Scrivi il nome della sottovoce.");
+    if(nuovo===vecchio){pan=null;renderCatalogo();return}
+    if(sottoCat(v).some(x=>x!==vecchio&&chiave(x)===chiave(nuovo)))return edErr("In questa voce c'è già una sottovoce con questo nome.");
+    S.catalogo.forEach(r=>{if(r[0]===v&&r[1]===vecchio)r[1]=nuovo});
+    pan=null;renderCatalogo();op("modificaSotto",v,vecchio,nuovo);toast(`Sottovoce rinominata in «${nuovo}»`);return}
+}
+function eliminaPan(){const p=pan;if(!p)return;
+  if(p.t==="dv"){if(inLista(p.v))return edErr("Prima togli dalla lista gli articoli di questa voce.");
+    S.catalogo=S.catalogo.filter(r=>r[0]!==p.v);const ic=Object.assign({},S.icone);delete ic[p.v];S.icone=ic;aggiornaReparti();
+    pan=null;renderCatalogo();op("eliminaVoce",p.v);toast(`Voce «${p.v}» eliminata`);return}
+  if(p.t==="ds"){S.catalogo=S.catalogo.filter(r=>!(r[0]===p.v&&r[1]===p.s));aggiornaReparti();
+    pan=null;if(!vociCat().includes(p.v)){path=[];gestione=false}renderCatalogo();op("eliminaSotto",p.v,p.s);toast(`Sottovoce «${p.s}» eliminata`)}
+}
+
+/* nuova sottovoce / nuovo articolo */
 function aggiungiAlCatalogo(v,inLista){
   if(!S.catalogo.some(r=>r[0]===v[0]&&r[1]===v[1]&&chiave(r[2])===chiave(v[2]))){
     let i=-1;S.catalogo.forEach((r,j)=>{if(r[0]===v[0]&&r[1]===v[1])i=j});
@@ -826,6 +921,7 @@ function aggiungiAlCatalogo(v,inLista){
   if(inLista&&!aperto(v[2]))addItem(v[2],"",v[0]);else render();
 }
 $("#catBody").addEventListener("submit",e=>{
+  if(e.target.id==="edForm"){e.preventDefault();salvaPan();return}
   if(e.target.id!=="nuovoBox")return;e.preventDefault();
   const n=$("#nuovoNome").value.trim().replace(/\s+/g," ");if(!n){scrivo="";renderCatalogo();return}
   const nome=n.charAt(0).toUpperCase()+n.slice(1);
