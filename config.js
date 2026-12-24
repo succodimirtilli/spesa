@@ -1,7 +1,5 @@
-/* Lista della spesa — configurazione.
-   Incolla tra le virgolette l'URL del deployment dello script Google (finisce in /exec).
-   Usa le virgolette dritte "  (non quelle curve “ ”). */
-window.URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwIQGF3W8Ws52kNJR7cW5hrdCIwnxQ4tSUlmuZ9K5TOp7Ct-RGC1nCnZVbuumso_dI_PA/exec";
+/* Lista della spesa — configurazione (dati su Firebase, accesso con Google). */
+window.URL_SCRIPT = "";
 window.FIREBASE = {
   apiKey: "AIzaSyCq1Pbl9dk9jGG7EFgHySUIPmEwlRGdxOc",
   authDomain: "listaspesa-311ec.firebaseapp.com",
