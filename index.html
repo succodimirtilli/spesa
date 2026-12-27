@@ -681,13 +681,20 @@ function applicaAsp(a,t){const h=document.documentElement;
 }
 {const x=leggiAsp();applicaAsp(x.a,x.t)}
 $("#aspBtn").addEventListener("click",e=>{const p=$("#asp");p.hidden=!p.hidden;e.currentTarget.setAttribute("aria-expanded",!p.hidden);if(!p.hidden)p.scrollIntoView({block:"nearest",behavior:"smooth"})});
-$("#segAsp").addEventListener("click",e=>{const b=e.target.closest("button");if(b)applicaAsp(b.dataset.v,leggiAsp().t)});
-$("#segTema").addEventListener("click",e=>{const b=e.target.closest("button");if(b)applicaAsp(leggiAsp().a,b.dataset.v)});
+/* la scelta fatta a mano si salva anche nell'account, così si ritrova dopo un nuovo accesso o su un altro telefono */
+function salvaAspConto(){if(!FB||!navigator.onLine)return;const x=leggiAsp();BE.init().then(()=>{if(BE.conto())return BE.salvaPref({aspetto:x.a,tema:x.t})}).catch(()=>{})}
+async function prendiAspConto(){if(!FB||!navigator.onLine)return;
+  try{await BE.init();if(!BE.conto())return;const p=await BE.leggiPref();
+    if(!p||!p.aspetto){salvaAspConto();return}                           /* prima volta: l'account prende la scelta di questo telefono */
+    const a=p.aspetto==="formale"?"formale":"classico",t=["auto","chiaro","scuro"].includes(p.tema)?p.tema:"auto",x=leggiAsp();
+    if(a!==x.a||t!==x.t)applicaAsp(a,t)}catch(e){}}
+$("#segAsp").addEventListener("click",e=>{const b=e.target.closest("button");if(b){applicaAsp(b.dataset.v,leggiAsp().t);salvaAspConto()}});
+$("#segTema").addEventListener("click",e=>{const b=e.target.closest("button");if(b){applicaAsp(leggiAsp().a,b.dataset.v);salvaAspConto()}});
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x=leggiAsp();applicaAsp(x.a,x.t)});
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-const RELEASE="3.2";   /* da aggiornare a ogni rilascio */
+const RELEASE="3.2.1";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=SERVER;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -1735,7 +1742,7 @@ async function entra(pin,st){
   if(st&&!Q.length)applica(st);else{aggiornaReparti();render()}
   sync();sincronizza(!!st);           /* se ho appena ricevuto lo stato dal foglio, invio solo l'eventuale coda */
   $("#condBtn").hidden=!FB;$("#cond").hidden=true;
-  if(FB)avviaAscolto();
+  if(FB){avviaAscolto();prendiAspConto()}
   if(!$("#vSto").hidden){renderStorico();caricaStorico()}
 }
 let esciArmato=0;
