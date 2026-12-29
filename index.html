@@ -596,6 +596,18 @@ setTimeout(()=>{
 const URL_SCRIPT = (typeof window.URL_SCRIPT === "string" ? window.URL_SCRIPT : "").trim();
 /* con la configurazione di Firebase in config.js i dati stanno su Firebase; altrimenti sul foglio Google */
 const FB = !!window.BE, SERVER = FB || !!URL_SCRIPT;
+/* pagina nuova con un backend.js vecchio rimasto in memoria (capita subito dopo un aggiornamento): non mando nulla
+   finché i file non sono della stessa versione, altrimenti il backend scarterebbe le modifiche che non conosce */
+const BACKEND_MINIMO = 331, MISTO = FB && !((window.BE.versione || 0) >= BACKEND_MINIMO && window.CODICI);
+(async()=>{try{
+  if(!MISTO){sessionStorage.removeItem("spesa.ripara");return}
+  const n=Number(sessionStorage.getItem("spesa.ripara")||0);if(n>=2||!navigator.onLine)return;
+  sessionStorage.setItem("spesa.ripara",n+1);
+  await Promise.all(["index.html","./","backend.js","codici.js","config.js"].map(f=>fetch(f,{cache:"reload"})));
+  for(const k of await caches.keys())await caches.delete(k);
+  for(const f of["backend.js","codici.js"])await fetch(f,{cache:"reload"});
+  location.reload();
+}catch(e){}})();
 {
 const ICONE={"Frutta":"🍎","Verdura":"🥦","Carne":"🥩","Pesce":"🐟","Salumi e formaggi":"🧀","Latte, uova e frigo":"🥛","Pane e colazione":"🥖","Pasta, riso e dispensa":"🍝","Surgelati":"🧊","Bevande":"💧","Casa e pulizia":"🧽","Igiene personale":"🧴","Profumeria":"💄","Spezie e aromi":"🌶️","Bio e senza glutine":"🌾","Casa e varie":"🔧","Animali":"🐾","Altro":"🛒",
   /* Farmacia: casetta con croce verde */
@@ -646,6 +658,7 @@ function sync(){
   if(!SERVER){dot.className="dot err";$("#syncTxt").textContent="Script non configurato";return}
   /* senza rete non è un errore: l'app lavora sul telefono e allinea il foglio appena può */
   if(!navigator.onLine){dot.className="dot";$("#syncTxt").textContent="Senza rete"+(n?" · "+daInviare(n):" · lavoro sul telefono");return}
+  if(MISTO){dot.className="dot";$("#syncTxt").textContent="Aggiornamento in corso: chiudi e riapri l'app"+(n?" · "+daInviare(n):"");return}
   if(intoppo&&!inVolo){dot.className="dot";$("#syncTxt").textContent=(senzaRete?(FB?"Non raggiungo il database":"Non raggiungo il foglio"):(FB?"Il database risponde lentamente":"Il foglio risponde lentamente"))+(n?" · "+daInviare(n):"")+" (tocca)";return}
   if(ultimoErrore&&!inVolo){dot.className="dot err";$("#syncTxt").textContent=`Errore${n?` · ${n} in attesa`:""} (tocca)`;return}
   dot.className="dot"+(n||inVolo?"":" ok");
@@ -655,6 +668,7 @@ function sync(){
 /* ---------- comunicazione con lo script ---------- */
 async function chiama(ops,corpo,pin,uscita){
   pin=pin||PIN;
+  if(MISTO){const e=new Error("l'app si sta aggiornando: chiudila e riaprila tra qualche minuto. Le modifiche restano sul telefono");e.lento=true;throw e}
   if(FB)return ops?BE.eseguiOps(pin,ops):BE.stato(pin);   /* Firebase: stesse operazioni, scritte sul database */
   /* attesa massima: 45 s per l'invio (Google può essere lento), 30 s per leggere; la coda resta comunque sul telefono */
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),(ops||corpo)?45000:30000);
@@ -709,6 +723,8 @@ async function sincronizza(soloInvio,uscita){
 let ultimoTocco=0;const toccatoDa=ms=>Date.now()-ultimoTocco<ms;
 /* ogni modifica va subito nella coda sul telefono; parte verso il foglio all'uscita dall'app (o toccando lo stato) */
 function op(fn,...args){Q.push({fn,args});ultimoTocco=Date.now();salva();sync()}
+/* carte e supermercati: partono subito, senza aspettare l'uscita dall'app */
+function opSubito(...a){op(...a);sincronizza(true)}
 
 /* ---------- reparti e catalogo ---------- */
 function aggiornaReparti(){const r=[];for(const[c]of S.catalogo)if(!r.includes(c))r.push(c);if(!r.includes("Altro"))r.push("Altro");REP=r}
@@ -761,7 +777,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-const RELEASE="3.3";   /* da aggiornare a ogni rilascio */
+const RELEASE="3.3.1";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=SERVER;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -1120,13 +1136,13 @@ $("#negBox").addEventListener("click",e=>{
   if(a==="indietro"){negEd=null;disegnaNegozi()}
   if(a==="chiudi")$("#negBox").hidden=true;
   if(a==="elimina"){if(!negDel){negDel=true;b.textContent="Tocca di nuovo per eliminare";return}
-    const n=negEd;S.negozi=S.negozi.filter(x=>x.id!==n.id);op("eliminaNegozio",n.id);if(NEG===n.id)scegliNegozio("");negEd=null;disegnaNegozi()}
+    const n=negEd;S.negozi=S.negozi.filter(x=>x.id!==n.id);opSubito("eliminaNegozio",n.id);if(NEG===n.id)scegliNegozio("");negEd=null;disegnaNegozi()}
 });
 $("#negBox").addEventListener("submit",e=>{e.preventDefault();leggiOrd();const nome=cap(negEd.nome);
   if(!nome){$("#negErr").textContent="Scrivi il nome del supermercato.";$("#negNome").scrollIntoView({block:"center"});$("#negNome").focus();return}
   if(S.negozi.some(x=>x.id!==negEd.id&&chiave(x.nome)===chiave(nome))){$("#negErr").textContent="C'è già un supermercato con questo nome.";return}
   const n={id:negEd.id,nome,ordine:negEd.ordine};S.negozi=S.negozi.filter(x=>x.id!==n.id).concat(n);
-  op("salvaNegozio",n);negEd=null;scegliNegozio(n.id);$("#negBox").hidden=true;toast(`Lista nell'ordine di ${nome}`)});
+  opSubito("salvaNegozio",n);negEd=null;scegliNegozio(n.id);$("#negBox").hidden=true;toast(`Lista nell'ordine di ${nome}`)});
 /* trascinamento: si spostano i vicini, così l'elemento sotto il dito resta agganciato */
 $("#negBox").addEventListener("pointerdown",e=>{const m=e.target.closest(".man");if(!m)return;e.preventDefault();
   const li=m.closest("li"),box=$("#negIn");let y=e.clientY,vivo=true;li.classList.add("trasc");vibra();
@@ -1186,14 +1202,14 @@ $("#carBox").addEventListener("click",e=>{
   if(a==="chiudi")$("#carBox").hidden=true;
   if(a==="scan"){leggiCarta();apriScanner((cod,fmt)=>{if(!carEd)return;carEd.num=cod;carEd.tipo=FMT_CARTA[fmt]||"auto";disegnaCarte();if(!carEd.nome)$("#carNome").focus()})}
   if(a==="elimina"){if(!carDel){carDel=true;b.textContent="Tocca di nuovo per eliminare";return}
-    const c=carEd;S.carte=S.carte.filter(x=>x.id!==c.id);op("eliminaCarta",c.id);carEd=null;disegnaCarte()}
+    const c=carEd;S.carte=S.carte.filter(x=>x.id!==c.id);opSubito("eliminaCarta",c.id);carEd=null;disegnaCarte()}
 });
 $("#carBox").addEventListener("input",()=>{if(carEd){leggiCarta();anteprimaCarta()}});
 $("#carBox").addEventListener("submit",e=>{e.preventDefault();leggiCarta();const nome=cap(carEd.nome),err=t=>{$("#carErr").textContent=t};
   if(!nome)return err("Scrivi il nome della carta.");if(!carEd.num)return err("Scrivi il numero della carta oppure inquadrala.");
   try{CODICI.svg(carEd.num,carEd.tipo)}catch(x){return err("Con questo numero non riesco a disegnare il codice: controllalo.")}
   const c={id:carEd.id,nome,num:carEd.num,tipo:CODICI.tipo(carEd.num,carEd.tipo),col:carEd.col};
-  S.carte=(S.carte||[]).filter(x=>x.id!==c.id).concat(c);op("salvaCarta",c);carEd=null;disegnaCarte()});
+  S.carte=(S.carte||[]).filter(x=>x.id!==c.id).concat(c);opSubito("salvaCarta",c);carEd=null;disegnaCarte()});
 
 /* ---------- 9. aggiunta a voce ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

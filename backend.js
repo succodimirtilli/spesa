@@ -226,6 +226,9 @@
 
   async function eseguiOps(lid, ops) {
     await init(); serveAccesso();
+    /* operazione che questa versione non conosce: non mando nulla, così resta nella coda del telefono e non si perde */
+    const ignota = ops.find(o => !OPS[o.fn]);
+    if (ignota) throw new Error("questa versione dell'app è vecchia: chiudila e riaprila (operazione «" + ignota.fn + "»)");
     const usa = nomi => ops.some(o => nomi.includes(o.fn));
     const CATOPS = ["aggiungiCatalogo", "eliminaCatalogo", "nuovaVoce", "modificaVoce", "eliminaVoce", "modificaSotto", "eliminaSotto"];
     const [a, p, c, h, g] = await conTempo(Promise.all([
@@ -407,7 +410,7 @@
     return { articoli: (st.articoli || []).filter(a => !a.preso).length, acquisti: (acquisti || []).length, menu: occ.length };
   }
 
-  window.BE = { init, conto, accedi, esci, miaLista, creaLista, entraInvito, condivisione, cambiaInvito, togliMembro, rinomina,
+  window.BE = { versione: 331, init, conto, accedi, esci, miaLista, creaLista, entraInvito, condivisione, cambiaInvito, togliMembro, rinomina,
                 stato, eseguiOps, storico, codice, ascolta, importa, leggiPref, salvaPref };
 
   /* ---------- catalogo iniziale di una lista nuova (stesso del foglio Google, versione 2) ---------- */
