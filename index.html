@@ -152,7 +152,49 @@ li.urg .nm{font-weight:700}
 .urgRep h2{color:#b37d00}
 /* modalità spesa a tutto schermo: niente intestazione, schede e piè di pagina */
 body.spesa #app>header,body.spesa .tabs,body.spesa .foot,body.spesa #cfg{display:none!important}
-body.spesa .mspesa{position:sticky;top:0;z-index:5;margin-top:0;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+body.spesa .testaL{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin-top:-6px}
+/* supermercati e carte fedeltà */
+.strum{display:flex;gap:8px;margin:6px 0 4px}
+.strum button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600;font-size:15px;padding:0 12px}
+#negBtn{flex:1;text-align:left;display:flex;align-items:center;gap:8px}
+#negBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#negBtn.on{border-color:var(--green);color:var(--green)}
+.negR{display:flex;gap:8px;margin-top:8px}
+.negR button{min-height:50px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600;font-size:16px}
+.negR .sc{flex:1;text-align:left;padding:0 14px}
+.negR .sc[aria-pressed=true]{border:2px solid var(--green);color:var(--green)}
+.negR .ed{width:50px}
+.nuovoR{width:100%;min-height:50px;margin-top:10px;border:1px dashed var(--green);background:none;color:var(--green);border-radius:12px;font-weight:700}
+.ordN{list-style:none;margin:10px 0 0;padding:0;user-select:none;-webkit-user-select:none}
+.ordN li{display:flex;align-items:center;gap:6px;min-height:50px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:5px;padding:0 4px 0 0}
+.ordN li.trasc{border:2px solid var(--green);background:var(--soft);box-shadow:0 4px 14px rgba(0,0,0,.2);position:relative;z-index:1}
+.ordN .man{width:46px;align-self:stretch;display:grid;place-items:center;color:var(--mute);font-size:20px;touch-action:none;cursor:grab}
+.ordN .no{flex:1;font-weight:500}
+.ordN .ico{width:22px;height:22px;vertical-align:-4px}
+.ordN button{width:42px;height:42px;border:0;background:none;font-size:18px;color:var(--green)}
+.ordN li:first-child [data-su],.ordN li:last-child [data-giu]{opacity:.2}
+.modale label.et{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.modale .pieno{width:100%}
+.elim{display:block;margin:10px auto 0;border:0;background:none;color:var(--red);font-weight:600;min-height:44px}
+.carteG{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.carteG button{min-height:92px;border:0;border-radius:14px;color:#fff;font-weight:700;font-size:18px;text-align:left;padding:12px;display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}
+.carteG small{font-weight:500;font-size:13px;opacity:.9}
+.colori{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:400px}
+.colori button{width:100%;aspect-ratio:1;padding:0;border-radius:50%!important;border:3px solid var(--bg);outline:1px solid var(--line)}
+.colori button[aria-pressed=true]{outline:3px solid var(--ink)}
+.antep{background:#fff;border-radius:10px;padding:10px;margin-top:12px;text-align:center;color:#111;font-size:14px;overflow-wrap:anywhere}
+.cod{display:block;width:100%;height:84px}
+.cod.qr{height:auto;width:150px;margin:0 auto}
+.cartaV{position:fixed;inset:0;z-index:20;background:#fff;color:#111;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));text-align:center}
+.cartaV[hidden]{display:none}
+.cartaV h2{font-size:30px;overflow-wrap:anywhere}
+.cartaV .mez{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}
+.cartaV .cod{height:min(34vh,220px)}
+.cartaV .cod.qr{height:auto;width:min(82vw,52vh)}
+.cartaV .num{font:600 22px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;overflow-wrap:anywhere}
+.cartaV .az{display:flex;gap:10px}
+.cartaV .az button{flex:1;min-height:54px;border-radius:12px;border:1px solid #bbb;background:#fff;color:#111;font-weight:700;font-size:17px}
+.cartaV .az .scuroB{background:#1b2a1f;color:#fff;border-color:#1b2a1f}
 body.spesa .nm{font-size:22px;font-weight:500}
 body.spesa .nm small{font-size:17px}
 body.spesa .del{width:60px;height:60px;font-size:38px}
@@ -162,6 +204,7 @@ body.spesa .rep h2{font-size:23px}
 .modale{position:fixed;inset:0;z-index:10;background:rgba(10,15,11,.72);display:flex;align-items:flex-end;justify-content:center}
 .modale>div{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
 .modale h2{font-size:22px;margin-bottom:6px}
+#scanBox{z-index:15}
 .modale .riga{display:flex;gap:8px;margin-top:10px}
 .modale input,.modale select{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
 .mailBtn{width:100%;min-height:48px;margin:12px 0 4px;border:1px solid var(--green);background:var(--card);color:var(--green);border-radius:12px;font-weight:700;font-size:16px}
@@ -311,7 +354,10 @@ body.spesa .nm .tag{font-size:15px}
 .edBox h3{margin:0 0 6px;font-size:17px}
 .edBox label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .edBox input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:17px;background:var(--bg);color:var(--ink);box-sizing:border-box}
-.edIco{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:200px;overflow-y:auto;padding:2px}
+.edIco{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:270px;overflow-y:auto;padding:2px}
+.edIco p{grid-column:1/-1;margin:8px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
+.edIco p:first-child{margin-top:0}
+.edIco .ico{width:26px;height:26px}
 .edIco button{height:44px;font-size:24px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0}
 .edIco button[aria-pressed=true]{border:2px solid var(--green);background:var(--soft)}
 .formale .edBox,.formale .edIco button,.formale .edBox input{border-radius:4px}
@@ -412,7 +458,10 @@ body.spesa .aspBtn,body.spesa .asp{display:none!important}
 
   <!-- ===== LISTA ===== -->
   <section id="vLista">
-    <button class="mspesa" id="modoSpesa" type="button">🛒 Modalità spesa: schermo sempre acceso e scritte grandi</button>
+    <div class="testaL">
+      <button class="mspesa" id="modoSpesa" type="button">🛒 Modalità spesa: schermo sempre acceso e scritte grandi</button>
+      <div class="strum"><button id="negBtn" type="button">🏪 <span id="negTxt">Scegli supermercato</span></button><button id="carteBtn" type="button">💳 Carte</button></div>
+    </div>
     <main id="list"></main>
   </section>
 
@@ -500,6 +549,13 @@ body.spesa .aspBtn,body.spesa .asp{display:none!important}
   <button class="chiudi" id="scanChiudi" type="button">Chiudi</button>
 </div></div>
 
+<!-- supermercati: scelta e ordine dei reparti -->
+<div class="modale" id="negBox" hidden><div id="negIn"></div></div>
+<!-- carte fedeltà: elenco e modifica -->
+<div class="modale" id="carBox" hidden><div id="carIn"></div></div>
+<!-- carta a tutto schermo, da mostrare in cassa -->
+<div class="cartaV" id="cartaV" role="dialog" aria-label="Carta fedeltà" hidden></div>
+
 <!-- scelta dell'articolo per un codice nuovo -->
 <div class="modale" id="sceltaBox" hidden><div>
   <h2>Che articolo è?</h2>
@@ -534,6 +590,7 @@ setTimeout(()=>{
 </script>
 <script src="config.js"></script>
 <script src="backend.js"></script>
+<script src="codici.js"></script>
 <script>
 /* L'URL dello script sta nel file config.js: index.html non va più modificato. */
 const URL_SCRIPT = (typeof window.URL_SCRIPT === "string" ? window.URL_SCRIPT : "").trim();
@@ -542,17 +599,27 @@ const FB = !!window.BE, SERVER = FB || !!URL_SCRIPT;
 {
 const ICONE={"Frutta":"🍎","Verdura":"🥦","Carne":"🥩","Pesce":"🐟","Salumi e formaggi":"🧀","Latte, uova e frigo":"🥛","Pane e colazione":"🥖","Pasta, riso e dispensa":"🍝","Surgelati":"🧊","Bevande":"💧","Casa e pulizia":"🧽","Igiene personale":"🧴","Profumeria":"💄","Spezie e aromi":"🌶️","Bio e senza glutine":"🌾","Casa e varie":"🔧","Animali":"🐾","Altro":"🛒",
   /* Farmacia: casetta con croce verde */
-  "Farmacia":'<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 14v13h18V14" fill="#fff" stroke="#5f6d62" stroke-width="2.4" stroke-linejoin="round"/><path d="M3.5 15.5 16 4.5l12.5 11" fill="none" stroke="#5f6d62" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 13.5h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#22a046"/></svg>'};
-/* icona di una voce: quella scelta da voi (solo dall'elenco qui sotto) o quella del programma */
-const ICONE_SCELTA=["🍎","🥕","🥦","🍅","🥔","🍋","🍇","🥩","🍗","🐟","🦐","🧀","🥚","🥛","🧈","🥖","🥐","🍞","🍝","🍕","🍚","🥫","🫙","🫒","🧂","🌶️","🍯","🥜","🍫","🍬","🍪","🍰","🎂","☕","🍵","🧃","💧","🍷","🍺","🥂","🧊","🍦","🍼","👶","🐶","🐱","🐾","🌿","🪴","💐","🧴","🧼","🪥","🧻","🧽","🧹","💊","🩹","💄","🔋","💡","🔧","🛠️","🎁","🎄","🎉","📚","✏️","🧺","🛒"];
-const ico=c=>(S.icone&&ICONE_SCELTA.includes(S.icone[c])&&S.icone[c])||ICONE[c]||"🛒";
+  "Farmacia":"✚"};
+const ICO_SPEC={"✚":'<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 14v13h18V14" fill="#fff" stroke="#5f6d62" stroke-width="2.4" stroke-linejoin="round"/><path d="M3.5 15.5 16 4.5l12.5 11" fill="none" stroke="#5f6d62" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 13.5h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#22a046"/></svg>'};
+/* icone proposte quando si crea o si modifica una voce, per gruppi */
+const ICONE_GRUPPI=[
+  ["Alimentari",["🍎","🍋","🥦","🥕","🍅","🥩","🍗","🐟","🦐","🧀","🥚","🥛","🥖","🥐","🍝","🍕","🥫","🫒","🧂","🌶️","🍯","🥜","🍫","🍪","🍰","☕","💧","🧃","🍷","🍺","🧊","🍦","🌾"]],
+  ["Casa e persona",["🧽","🧺","🧻","🧴","🪥","💄","🍼","🐾","🪴","💐","🔧","💡","🔋","🔑","🛋️","👕","👟"]],
+  ["Negozi e servizi",["🚬","🩺","🦷","👓","💊","✚","📮","🏦","🧾","⛽","🚗","💇","🧵","📰","📚","✏️","📱","🧸","⚽","🎁","🎄","✈️","🛒"]]];
+const ICONE_SCELTA=ICONE_GRUPPI.flatMap(g=>g[1]);
+/* tolte dalla scelta perché simili ad altre, ma ancora valide per chi le aveva già messe */
+const ICONE_PRIMA=["🥔","🍇","🧈","🍞","🍚","🫙","🍬","🎂","🍵","🥂","👶","🐶","🐱","🌿","🧼","🧹","🩹","🛠️","🎉"];
+const icoOk=x=>ICONE_SCELTA.includes(x)||ICONE_PRIMA.includes(x);
+const icoSim=c=>(S.icone&&icoOk(S.icone[c])&&S.icone[c])||ICONE[c]||"🛒";   /* simbolo salvato */
+const icoHtml=x=>ICO_SPEC[x]||x;
+const ico=c=>icoHtml(icoSim(c));
 const ABI="Abituali";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chiave=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
 const vibra=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 
-let S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:"",icone:{}};  /* stato locale */
+let S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:"",icone:{},negozi:[],carte:[]};  /* stato locale */
 let Q=[];                                                 /* coda delle modifiche da mandare */
 let gestione=false,path=[],REP=["Altro"],inVolo=false;
 let H=[],meseSel=null,PIN="",NOME="";  /* H = acquisti [id, ms, articolo, quantità, reparto] */
@@ -610,7 +677,7 @@ async function chiama(ops,corpo,pin,uscita){
 }
 function applica(st){
   S={articoli:st.articoli||[],abituali:st.abituali||[],catalogo:(st.catalogo&&st.catalogo.length)?st.catalogo:S.catalogo,codici:st.codici||S.codici||[],
-     occasioni:st.occasioni||S.occasioni||[],piatti:st.piatti||S.piatti||[],foglio:st.foglio||S.foglio,icone:st.icone||S.icone||{}};
+     occasioni:st.occasioni||S.occasioni||[],piatti:st.piatti||S.piatti||[],foglio:st.foglio||S.foglio,icone:st.icone||S.icone||{},negozi:st.negozi||S.negozi||[],carte:st.carte||S.carte||[]};
   if(st.utente&&st.utente!==NOME){NOME=st.utente;try{localStorage.setItem("spesa.nome",NOME)}catch(e){}}
   aggiornaReparti();salva();render();
 }
@@ -694,7 +761,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-const RELEASE="3.2.1";   /* da aggiornare a ogni rilascio */
+const RELEASE="3.3";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=SERVER;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
@@ -704,14 +771,21 @@ function sottovoce(a){const k=chiave(a.nome);let alt="";
   for(const r of S.catalogo)if(chiave(r[2])===k){if(r[0]===a.reparto)return r[1];if(!alt)alt=r[1]}
   return alt}
 const rigaArt=(a,nota)=>`<li class="it${a.urgente?" urg":""}" data-id="${esc(a.id)}"><button class="urgB" data-a="urg" aria-pressed="${!!a.urgente}" aria-label="${a.urgente?"Togli urgente":"Segna urgente"} ${esc(a.nome)}" title="Urgente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 14h7l-1.5 8L20 10h-7z" stroke-linejoin="round"/></svg></button><div class="nm">${esc(a.nome)}${(sv=>sv?` <span class="sv">(${esc(sv)})</span>`:"")(sottovoce(a))}${a.qta?`<small>${esc(a.qta)}</small>`:""}${nota?`<span class="tag">${esc(nota)}</span>`:""}</div><button class="acq" data-a="ok" aria-label="Acquistato ${esc(a.nome)}" title="Acquistato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="del" data-a="del" aria-label="Elimina ${esc(a.nome)}" title="Elimina dalla lista">×</button></li>`;
+/* ordine dei reparti: quello del supermercato scelto su questo telefono; i reparti che non conosce vanno in coda */
+let NEG="";try{NEG=localStorage.getItem("spesa.negozio")||""}catch(e){}
+const negozio=()=>(S.negozi||[]).find(n=>n.id===NEG)||null;
+const completa=o=>{const r=o.filter(x=>REP.includes(x));return r.concat(REP.filter(x=>!r.includes(x)))};
+const ordineReparti=()=>{const n=negozio();return n?completa(n.ordine):REP};
 function renderLista(){
+  const ORDR=ordineReparti(),repIdx=r=>{const i=ORDR.indexOf(r);return i<0?ORDR.indexOf("Altro"):i};
+  $("#negTxt").textContent=negozio()?negozio().nome:"Scegli supermercato";$("#negBtn").classList.toggle("on",!!negozio());
   const tutti=S.articoli.filter(a=>!a.preso),A=tutti.filter(a=>!gruppoDi(a));
   const ordine=o=>eSett(o)?"zz"+o.id:(o.data||"9999");
   const occIn=S.occasioni.filter(o=>tutti.some(a=>gruppoDi(a)===o.id)).sort((a,b)=>ordine(a).localeCompare(ordine(b)));
   const U=A.filter(a=>a.urgente).sort((x,y)=>repIdx(x.reparto)-repIdx(y.reparto)||x.nome.localeCompare(y.nome,"it"));
   $("#list").innerHTML=!tutti.length?`<div class="empty">Lista vuota. Vai su «Aggiungi».</div>`:
     (U.length?`<section class="rep urgRep"><h2><span style="font:inherit;color:inherit">⚡ Urgente</span><span>${U.length}</span></h2><ul>${U.map(a=>rigaArt(a)).join("")}</ul></section>`:"")+
-    REP.map((r,i)=>{const g=A.filter(a=>!a.urgente&&repIdx(a.reparto)===i).sort((x,y)=>x.nome.localeCompare(y.nome,"it"));if(!g.length)return"";
+    ORDR.map((r,i)=>{const g=A.filter(a=>!a.urgente&&repIdx(a.reparto)===i).sort((x,y)=>x.nome.localeCompare(y.nome,"it"));if(!g.length)return"";
       return`<section class="rep"><h2><span style="font:inherit;color:inherit">${ico(r)} ${esc(r)}</span><span>${g.length}</span></h2><ul>${g.map(a=>`${rigaArt(a)}`).join("")}</ul></section>`}).join("")+
     occIn.map(o=>{const g=tutti.filter(a=>gruppoDi(a)===o.id).sort((x,y)=>(!!y.urgente-!!x.urgente)||repIdx(x.reparto)-repIdx(y.reparto)||x.nome.localeCompare(y.nome,"it"));
       return`<section class="rep occRep"><h2><span style="font:inherit;color:inherit">${esc(o.icona)} ${esc(o.nome)}</span><span>${g.length}</span></h2><p class="occRepSub">${eSett(o)?"settimana tipo · ingredienti del giorno":esc(dataTxt(o.data))+" · ingredienti del menu"}</p><ul>${g.map(a=>rigaArt(a,piattiCon(o.id,a.nome))).join("")}</ul></section>`}).join("");
@@ -841,7 +915,7 @@ $("#catBody").addEventListener("click",e=>{
   if(gestione&&!path.length){
     const dv=e.target.closest("[data-delv]");
     if(dv){const v=dv.dataset.delv;if(inLista(v))return toast(`Prima togli dalla lista gli articoli di «${v}»`);return apriPan({t:"dv",v})}
-    const ev=e.target.closest("[data-edv]");if(ev&&ev.dataset.edv!=="Altro")return apriPan({t:"mv",v:ev.dataset.edv,ico:ico(ev.dataset.edv).startsWith("<")?"🏠":ico(ev.dataset.edv)});
+    const ev=e.target.closest("[data-edv]");if(ev&&ev.dataset.edv!=="Altro")return apriPan({t:"mv",v:ev.dataset.edv,ico:icoSim(ev.dataset.edv)});
     if(e.target.closest("[data-nuovav]"))return apriPan({t:"nv",ico:"🛒"});
   }
   if(gestione&&path.length===1){
@@ -869,7 +943,8 @@ const sottoCat=v=>{const r=[];for(const x of S.catalogo)if(x[0]===v&&!r.includes
 const inLista=c=>S.articoli.filter(a=>!a.preso&&a.reparto===c).length;
 const cap=t=>{t=String(t||"").trim().replace(/\s+/g," ");return t.charAt(0).toUpperCase()+t.slice(1)};
 function pannelloHtml(){if(!pan)return"";
-  const griglia=sel=>`<div class="edIco" role="group" aria-label="Icona">${ICONE_SCELTA.map(x=>`<button type="button" data-ico="${x}" aria-pressed="${x===sel}">${x}</button>`).join("")}</div>`;
+  const griglia=sel=>`<div class="edIco" role="group" aria-label="Icona">${(ICONE_SCELTA.includes(sel)?[]:[["Attuale",[sel]]]).concat(pan.t==="nv"?[ICONE_GRUPPI[2],ICONE_GRUPPI[1],ICONE_GRUPPI[0]]:ICONE_GRUPPI).map(([t,L])=>`<p>${t}</p>`+
+    L.map(x=>`<button type="button" data-ico="${x}" aria-pressed="${x===sel}">${icoHtml(x)}</button>`).join("")).join("")}</div>`;
   const az=(ok,rosso)=>`<p class="mailErr" id="edErr" role="alert"></p><div class="mailAz"><button type="button" class="sec" data-pan="no">Annulla</button><button type="${rosso?"button":"submit"}"${rosso?' class="rosso" data-pan="del"':""}>${ok}</button></div>`;
   const nArt=(v,s)=>S.catalogo.filter(r=>r[0]===v&&(!s||r[1]===s)).length;
   if(pan.t==="nv")return`<form class="edBox" id="edForm"><h3>Nuova voce</h3><label for="edNome">Nome</label><input id="edNome" maxlength="40" autocomplete="off">
@@ -897,10 +972,11 @@ function salvaPan(){const p=pan;if(!p)return;
   if(p.t==="mv"){const nuovo=cap($("#edNome").value),vecchio=p.v;
     if(!nuovo)return edErr("Scrivi il nome della voce.");
     if(chiave(nuovo)!==chiave(vecchio)&&(vociCat().some(x=>chiave(x)===chiave(nuovo))||chiave(nuovo)===chiave(ABI)))return edErr("C'è già una voce con questo nome.");
-    if(nuovo===vecchio&&p.ico===ico(vecchio)){pan=null;renderCatalogo();return}
+    if(nuovo===vecchio&&p.ico===icoSim(vecchio)){pan=null;renderCatalogo();return}
     S.catalogo.forEach(r=>{if(r[0]===vecchio)r[0]=nuovo});
     S.articoli.forEach(a=>{if(a.reparto===vecchio)a.reparto=nuovo});S.abituali.forEach(h=>{if(h.reparto===vecchio)h.reparto=nuovo});
-    const ic=Object.assign({},S.icone);delete ic[vecchio];if(ICONE_SCELTA.includes(p.ico))ic[nuovo]=p.ico;S.icone=ic;aggiornaReparti();
+    (S.negozi||[]).forEach(n=>{n.ordine=n.ordine.map(r=>r===vecchio?nuovo:r)});
+    const ic=Object.assign({},S.icone);delete ic[vecchio];if(icoOk(p.ico))ic[nuovo]=p.ico;S.icone=ic;aggiornaReparti();
     pan=null;render();op("modificaVoce",vecchio,nuovo,p.ico);toast(nuovo===vecchio?"Icona cambiata":`«${vecchio}» ora si chiama «${nuovo}»`);return}
   if(p.t==="ms"){const nuovo=cap($("#edNome").value),v=p.v,vecchio=p.s;
     if(!nuovo)return edErr("Scrivi il nome della sottovoce.");
@@ -1012,7 +1088,112 @@ function impostaModo(on){
   else{try{wl&&wl.release()}catch(e){}wl=null}
 }
 $("#modoSpesa").addEventListener("click",()=>impostaModo(!modoSpesa));
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&modoSpesa)tieniAcceso()});   /* Android lo rilascia quando esci */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(modoSpesa||!$("#cartaV").hidden))tieniAcceso()});   /* Android lo rilascia quando esci */
+
+/* ---------- supermercati: ordine dei reparti ---------- */
+let negEd=null,negDel=false;   /* supermercato in modifica: {id, nome, ordine} */
+function scegliNegozio(id){NEG=id;try{localStorage.setItem("spesa.negozio",id)}catch(e){}render()}
+function disegnaNegozi(){
+  if(negEd){$("#negIn").innerHTML=`<h2>${negEd.nuovo?"Nuovo supermercato":"Modifica supermercato"}</h2><form id="negForm" autocomplete="off">
+    <label class="et" for="negNome">Nome</label><div class="riga" style="margin-top:0"><input id="negNome" maxlength="40" placeholder="per esempio Conad" value="${esc(negEd.nome)}"></div>
+    <label class="et">Ordine dei reparti, dall'ingresso alla cassa: trascina ☰ oppure usa le frecce</label>
+    <ol class="ordN" id="ordN">${negEd.ordine.map(r=>`<li data-r="${esc(r)}"><span class="man" aria-hidden="true">☰</span><span class="no">${ico(r)} ${esc(r)}</span><button type="button" data-su aria-label="Sposta su ${esc(r)}">▲</button><button type="button" data-giu aria-label="Sposta giù ${esc(r)}">▼</button></li>`).join("")}</ol>
+    <p class="mailErr" id="negErr" role="alert"></p><div class="mailAz"><button type="button" class="sec" data-neg="indietro">Annulla</button><button type="submit">Salva</button></div>
+    ${negEd.nuovo?"":`<button type="button" class="elim" data-neg="elimina">Elimina supermercato</button>`}</form>`;return}
+  const N=(S.negozi||[]).slice().sort((a,b)=>a.nome.localeCompare(b.nome,"it")),sel=negozio();
+  $("#negIn").innerHTML=`<h2>Dove fai la spesa?</h2><p class="nota">La lista segue il percorso del supermercato scelto. La scelta vale su questo telefono.</p>
+    <div class="negR"><button type="button" class="sc" data-scegli="" aria-pressed="${!sel}">Ordine del catalogo</button></div>
+    ${N.map(n=>`<div class="negR"><button type="button" class="sc" data-scegli="${esc(n.id)}" aria-pressed="${sel===n}">🏪 ${esc(n.nome)}</button><button type="button" class="ed" data-mod="${esc(n.id)}" aria-label="Modifica ${esc(n.nome)}">✎</button></div>`).join("")}
+    <button type="button" class="nuovoR" data-neg="nuovo">+ Nuovo supermercato</button><button type="button" class="chiudi" data-neg="chiudi">Chiudi</button>`;
+}
+function leggiOrd(){if(negEd&&$("#ordN")){negEd.nome=$("#negNome").value;negEd.ordine=[...$("#ordN").children].map(l=>l.dataset.r)}}
+$("#negBtn").addEventListener("click",()=>{negEd=null;disegnaNegozi();$("#negBox").hidden=false});
+$("#negBox").addEventListener("click",e=>{
+  if(e.target.id==="negBox"&&!negEd){$("#negBox").hidden=true;return}
+  const b=e.target.closest("button");if(!b)return;const li=b.closest("#ordN li");
+  if(li){if("su"in b.dataset&&li.previousElementSibling)li.previousElementSibling.before(li);else if("giu"in b.dataset&&li.nextElementSibling)li.nextElementSibling.after(li);
+    b.focus();li.scrollIntoView({block:"nearest"});return}
+  if("scegli"in b.dataset){scegliNegozio(b.dataset.scegli);$("#negBox").hidden=true;toast(negozio()?`Lista nell'ordine di ${negozio().nome}`:"Lista nell'ordine del catalogo");return}
+  if(b.dataset.mod){const n=S.negozi.find(x=>x.id===b.dataset.mod);if(!n)return;negDel=false;negEd={id:n.id,nome:n.nome,ordine:completa(n.ordine)};disegnaNegozi();$("#negIn").scrollTop=0;return}
+  const a=b.dataset.neg;
+  if(a==="nuovo"){negDel=false;negEd={id:nuovoId(),nome:"",ordine:ordineReparti().slice(),nuovo:true};disegnaNegozi();$("#negIn").scrollTop=0;$("#negNome").focus()}
+  if(a==="indietro"){negEd=null;disegnaNegozi()}
+  if(a==="chiudi")$("#negBox").hidden=true;
+  if(a==="elimina"){if(!negDel){negDel=true;b.textContent="Tocca di nuovo per eliminare";return}
+    const n=negEd;S.negozi=S.negozi.filter(x=>x.id!==n.id);op("eliminaNegozio",n.id);if(NEG===n.id)scegliNegozio("");negEd=null;disegnaNegozi()}
+});
+$("#negBox").addEventListener("submit",e=>{e.preventDefault();leggiOrd();const nome=cap(negEd.nome);
+  if(!nome){$("#negErr").textContent="Scrivi il nome del supermercato.";$("#negNome").scrollIntoView({block:"center"});$("#negNome").focus();return}
+  if(S.negozi.some(x=>x.id!==negEd.id&&chiave(x.nome)===chiave(nome))){$("#negErr").textContent="C'è già un supermercato con questo nome.";return}
+  const n={id:negEd.id,nome,ordine:negEd.ordine};S.negozi=S.negozi.filter(x=>x.id!==n.id).concat(n);
+  op("salvaNegozio",n);negEd=null;scegliNegozio(n.id);$("#negBox").hidden=true;toast(`Lista nell'ordine di ${nome}`)});
+/* trascinamento: si spostano i vicini, così l'elemento sotto il dito resta agganciato */
+$("#negBox").addEventListener("pointerdown",e=>{const m=e.target.closest(".man");if(!m)return;e.preventDefault();
+  const li=m.closest("li"),box=$("#negIn");let y=e.clientY,vivo=true;li.classList.add("trasc");vibra();
+  const sposta=()=>{for(;;){const p=li.previousElementSibling,n=li.nextElementSibling;
+    if(p){const r=p.getBoundingClientRect();if(y<r.top+r.height/2){li.after(p);continue}}
+    if(n){const r=n.getBoundingClientRect();if(y>r.top+r.height/2){li.before(n);continue}}break}};
+  const giro=()=>{if(!vivo)return;const r=box.getBoundingClientRect();
+    if(y<r.top+60)box.scrollTop-=9;else if(y>r.bottom-60)box.scrollTop+=9;sposta();requestAnimationFrame(giro)};
+  const muovi=x=>{if(x.pointerId===e.pointerId)y=x.clientY};
+  const fine=x=>{if(x.pointerId!==e.pointerId)return;vivo=false;li.classList.remove("trasc");
+    document.removeEventListener("pointermove",muovi);document.removeEventListener("pointerup",fine);document.removeEventListener("pointercancel",fine)};
+  document.addEventListener("pointermove",muovi);document.addEventListener("pointerup",fine);document.addEventListener("pointercancel",fine);requestAnimationFrame(giro)});
+
+/* ---------- carte fedeltà ---------- */
+const COL_CARTE=["#2f6b3a","#1f5fa8","#c0392b","#d4720b","#7a3f98","#0f7f86","#a3285e","#3d4652"];
+const TIPI_CARTA=[["auto","Automatico"],["ean13","EAN-13"],["code128","Code 128"],["code39","Code 39"],["itf","ITF (cifre pari)"],["qr","Codice QR"]];
+const FMT_CARTA={ean_13:"ean13",ean_8:"ean8",upc_a:"ean13",code_128:"code128",code_39:"code39",itf:"itf",qr_code:"qr"};
+let carEd=null,carDel=false;
+const numCarta=(n,t)=>t==="qr"?n:/^\d+$/.test(n)?(n.length===13?n.replace(/(\d)(\d{6})(\d{6})/,"$1 $2 $3"):n.replace(/(\d{4})(?=\d)/g,"$1 ")):n;
+const colCarta=c=>COL_CARTE.includes(c.col)?c.col:COL_CARTE[0];
+function disegnaCarte(){
+  if(carEd){$("#carIn").innerHTML=`<h2>${carEd.nuova?"Nuova carta":"Modifica carta"}</h2><form id="carForm" autocomplete="off">
+    <label class="et" for="carNome">Nome</label><div class="riga" style="margin-top:0"><input id="carNome" maxlength="40" placeholder="per esempio Conad" value="${esc(carEd.nome)}"></div>
+    <label class="et" for="carNum">Numero della carta</label><div class="riga" style="margin-top:0"><input id="carNum" maxlength="200" placeholder="sotto le barre" value="${esc(carEd.num)}"><button type="button" class="btn" data-car="scan">📷 Inquadra</button></div>
+    <label class="et" for="carTipo">Tipo di codice</label><div class="riga" style="margin-top:0"><select id="carTipo">${TIPI_CARTA.concat(carEd.tipo==="ean8"?[["ean8","EAN-8"]]:[]).map(([v,t])=>`<option value="${v}"${v===carEd.tipo?" selected":""}>${t}</option>`).join("")}</select></div>
+    <label class="et">Colore</label><div class="colori" role="group" aria-label="Colore">${COL_CARTE.map((c,i)=>`<button type="button" data-col="${c}" aria-label="Colore ${i+1}" aria-pressed="${c===carEd.col}" style="background:${c}"></button>`).join("")}</div>
+    <div class="antep" id="carAnt" hidden></div>
+    <p class="mailErr" id="carErr" role="alert"></p><div class="mailAz"><button type="button" class="sec" data-car="indietro">Annulla</button><button type="submit">Salva</button></div>
+    ${carEd.nuova?"":`<button type="button" class="elim" data-car="elimina">Elimina carta</button>`}</form>`;anteprimaCarta();return}
+  /* prima la carta del supermercato scelto */
+  const n=negozio()?chiave(negozio().nome):"",mia=c=>n&&(chiave(c.nome).includes(n)||n.includes(chiave(c.nome)))?0:1;
+  const C=(S.carte||[]).slice().sort((a,b)=>mia(a)-mia(b)||a.nome.localeCompare(b.nome,"it"));
+  $("#carIn").innerHTML=`<h2>Carte fedeltà</h2><p class="nota">${C.length?"Tocca una carta per mostrarla in cassa.":"Aggiungi le tue carte: in cassa mostri il codice a barre dal telefono, anche senza rete."} Le vedono tutti quelli che usano questa lista.</p>
+    ${C.length?`<div class="carteG">${C.map(c=>`<button type="button" data-carta="${esc(c.id)}" style="background:${colCarta(c)}">${esc(c.nome)}<small>${esc(c.tipo==="qr"?"codice QR":"… "+c.num.slice(-4))}</small></button>`).join("")}</div>`:""}
+    <button type="button" class="nuovoR" data-car="nuova">+ Nuova carta</button><button type="button" class="chiudi" data-car="chiudi">Chiudi</button>`;
+}
+function leggiCarta(){if(!carEd||!$("#carNum"))return;carEd.nome=$("#carNome").value;carEd.tipo=$("#carTipo").value;
+  const v=$("#carNum").value.trim();carEd.num=/^[\d\s]+$/.test(v)?v.replace(/\s/g,""):v}     /* sulle carte le cifre sono spesso spaziate */
+function anteprimaCarta(){const b=$("#carAnt"),c=carEd;b.hidden=!c.num;if(!c.num)return;
+  try{b.innerHTML=CODICI.svg(c.num,c.tipo)+esc(numCarta(c.num,CODICI.tipo(c.num,c.tipo)))+`<br><small>Confronta le barre con quelle della carta: se sono diverse, cambia il tipo di codice.</small>`}catch(e){b.textContent="Con questo numero non riesco a disegnare il codice."}}
+function mostraCarta(id){const c=(S.carte||[]).find(x=>x.id===id);if(!c)return;let g="";
+  try{g=CODICI.svg(c.num,c.tipo)}catch(e){}
+  $("#cartaV").innerHTML=`<h2>${esc(c.nome)}</h2><div class="mez">${g}<div class="num">${esc(numCarta(c.num,CODICI.tipo(c.num,c.tipo)))}</div></div><div class="az"><button type="button" data-v="mod" data-id="${esc(c.id)}">Modifica</button><button type="button" class="scuroB" data-v="chiudi">Chiudi</button></div>`;
+  $("#cartaV").hidden=false;tieniAcceso()}
+function chiudiCarta(){$("#cartaV").hidden=true;if(!modoSpesa){try{wl&&wl.release()}catch(e){}wl=null}}
+$("#carteBtn").addEventListener("click",()=>{carEd=null;disegnaCarte();$("#carBox").hidden=false});
+$("#cartaV").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;chiudiCarta();
+  if(b.dataset.v==="mod"){const c=S.carte.find(x=>x.id===b.dataset.id);if(c){carDel=false;carEd=Object.assign({},c);disegnaCarte();$("#carBox").hidden=false}}});
+$("#carBox").addEventListener("click",e=>{
+  if(e.target.id==="carBox"&&!carEd){$("#carBox").hidden=true;return}
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.carta)return mostraCarta(b.dataset.carta);
+  if(b.dataset.col){carEd.col=b.dataset.col;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
+  const a=b.dataset.car;
+  if(a==="nuova"){carDel=false;carEd={id:nuovoId(),nome:"",num:"",tipo:"auto",col:COL_CARTE[(S.carte||[]).length%COL_CARTE.length],nuova:true};disegnaCarte();$("#carIn").scrollTop=0}
+  if(a==="indietro"){carEd=null;disegnaCarte()}
+  if(a==="chiudi")$("#carBox").hidden=true;
+  if(a==="scan"){leggiCarta();apriScanner((cod,fmt)=>{if(!carEd)return;carEd.num=cod;carEd.tipo=FMT_CARTA[fmt]||"auto";disegnaCarte();if(!carEd.nome)$("#carNome").focus()})}
+  if(a==="elimina"){if(!carDel){carDel=true;b.textContent="Tocca di nuovo per eliminare";return}
+    const c=carEd;S.carte=S.carte.filter(x=>x.id!==c.id);op("eliminaCarta",c.id);carEd=null;disegnaCarte()}
+});
+$("#carBox").addEventListener("input",()=>{if(carEd){leggiCarta();anteprimaCarta()}});
+$("#carBox").addEventListener("submit",e=>{e.preventDefault();leggiCarta();const nome=cap(carEd.nome),err=t=>{$("#carErr").textContent=t};
+  if(!nome)return err("Scrivi il nome della carta.");if(!carEd.num)return err("Scrivi il numero della carta oppure inquadrala.");
+  try{CODICI.svg(carEd.num,carEd.tipo)}catch(x){return err("Con questo numero non riesco a disegnare il codice: controllalo.")}
+  const c={id:carEd.id,nome,num:carEd.num,tipo:CODICI.tipo(carEd.num,carEd.tipo),col:carEd.col};
+  S.carte=(S.carte||[]).filter(x=>x.id!==c.id).concat(c);op("salvaCarta",c);carEd=null;disegnaCarte()});
 
 /* ---------- 9. aggiunta a voce ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1082,26 +1263,28 @@ $("#catAskSalta").addEventListener("click",()=>{const n=daChiedere.shift();if(n)
 /* ---------- 10. codice a barre ---------- */
 let flusso=null,giroScan=null,lettore=null;
 function notaScan(t){$("#scanNota").textContent=t}
-async function apriScanner(){
+let scanCarta=null;   /* se impostata, il codice letto va al modulo della carta fedeltà e non alla lista */
+async function apriScanner(perCarta){
+  scanCarta=typeof perCarta==="function"?perCarta:null;$("#scanMan").hidden=!!scanCarta;
   $("#scanBox").hidden=false;$("#scanNum").value="";$("#scanVideo").hidden=false;
   notaScan("Inquadra il codice dentro il quadrato, ben illuminato: va bene anche se è piccolo o storto.");
-  const senza=msg=>{$("#scanVideo").hidden=true;notaScan(msg);$("#scanNum").focus()};
+  const senza=msg=>{if(scanCarta){chiudiScanner();toast("Fotocamera non disponibile qui: scrivi il numero stampato sulla carta");return}$("#scanVideo").hidden=true;notaScan(msg);$("#scanNum").focus()};
   if(!("BarcodeDetector"in window))return senza("Su questo browser la lettura con la fotocamera non è disponibile: scrivi le cifre sotto il codice a barre.");
-  try{lettore=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]})}catch(e){return senza("Lettura codici non disponibile: scrivi le cifre.")}
+  try{lettore=new BarcodeDetector({formats:scanCarta?["ean_13","ean_8","upc_a","code_128","code_39","itf","qr_code"]:["ean_13","ean_8","upc_a","upc_e"]})}catch(e){return senza("Lettura codici non disponibile: scrivi le cifre.")}
   try{flusso=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}
   catch(e){return senza("Non riesco a usare la fotocamera (permesso negato?). Puoi scrivere le cifre.")}
   if($("#scanBox").hidden){fermaVideo();return}
   const v=$("#video");v.srcObject=flusso;try{await v.play()}catch(e){}
   const giro=async()=>{
     if(!flusso)return;
-    try{const c=await lettore.detect(v);if(c.length&&c[0].rawValue){const cod=c[0].rawValue;chiudiScanner();vibra();codiceLetto(cod);return}}catch(e){}
+    try{const c=await lettore.detect(v);if(c.length&&c[0].rawValue){const cod=c[0].rawValue,fmt=c[0].format,f=scanCarta;chiudiScanner();vibra();if(f)f(cod,fmt);else codiceLetto(cod);return}}catch(e){}
     giroScan=setTimeout(giro,200);
   };
   giro();
 }
 function fermaVideo(){clearTimeout(giroScan);if(flusso){flusso.getTracks().forEach(t=>t.stop());flusso=null}}
 function chiudiScanner(){fermaVideo();$("#scanBox").hidden=true}
-$("#btnScan").addEventListener("click",apriScanner);
+$("#btnScan").addEventListener("click",()=>apriScanner());
 $("#scanChiudi").addEventListener("click",chiudiScanner);
 $("#scanMan").addEventListener("submit",e=>{e.preventDefault();const c=$("#scanNum").value.replace(/\D/g,"");if(c.length<8){notaScan("Servono almeno 8 cifre.");return}chiudiScanner();codiceLetto(c)});
 
@@ -1731,7 +1914,7 @@ async function datiLocali(pin){
 }
 async function entra(pin,st){
   PIN=pin;try{localStorage.setItem("spesa.pin",PIN)}catch(e){}
-  S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:""};Q=[];H=[];occSel=null;occMod=false;
+  S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:"",icone:{},negozi:[],carte:[]};Q=[];H=[];occSel=null;occMod=false;
   const loc=await DB.leggi("stato:"+PIN),co=await DB.leggi("coda:"+PIN),hs=await DB.leggi("storico:"+PIN);
   const qi=Array.isArray(co)?{t:0,q:co}:(co&&Array.isArray(co.q)?co:{t:-1,q:[]});
   let cp=null;try{cp=JSON.parse(localStorage.getItem("spesa.copia:"+PIN))}catch(e){}
@@ -1751,9 +1934,10 @@ function esci(msg,forza){
     toast(`${Q.length} modifiche non ancora inviate: tocca di nuovo Esci per uscire comunque (restano sul telefono e partono quando rientri)`);sincronizza();return}
   esciArmato=0;inVolo=false;ultimoErrore="";intoppo="";
   if(modoSpesa)impostaModo(false);
+  $("#negBox").hidden=$("#carBox").hidden=$("#cartaV").hidden=true;negEd=carEd=null;
   if(FB){fermaAscolto();BE.esci()}
   PIN="";NOME="";try{localStorage.removeItem("spesa.pin");localStorage.removeItem("spesa.nome")}catch(e){}
-  S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:""};Q=[];H=[];occSel=null;occMod=false;mostraLogin(msg);
+  S={articoli:[],abituali:[],catalogo:[],occasioni:[],piatti:[],foglio:"",icone:{},negozi:[],carte:[]};Q=[];H=[];occSel=null;occMod=false;mostraLogin(msg);
 }
 $("#esci").addEventListener("click",()=>esci());
 

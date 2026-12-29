@@ -2,8 +2,8 @@
    debolissima, come nei supermercati) e intanto, se c'è rete, scarica in silenzio la versione
    nuova, che si vedrà all'apertura successiva.
    Quando modifichi i file dell'app, cambia VERSIONE (es. spesa-v15). */
-const VERSIONE = 'spesa-v38';
-const FILE = ['./', 'index.html', 'config.js', 'backend.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const VERSIONE = 'spesa-v39';
+const FILE = ['./', 'index.html', 'config.js', 'backend.js', 'codici.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));

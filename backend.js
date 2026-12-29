@@ -12,6 +12,8 @@
      liste/{lid}/occasioni/{id}        -> { nome, data, icona, arch }
      liste/{lid}/piatti/{id}           -> { occ, portata, nome, voci (JSON) }
      liste/{lid}/meta/catalogo         -> { righe: ["Categoria\tTipologia\tArticolo", …] }
+     liste/{lid}/meta/negozi           -> { m: { id: { nome, ordine[] } } }      supermercati con l'ordine dei reparti
+     liste/{lid}/meta/carte            -> { m: { id: { nome, num, tipo, col } } }  carte fedeltà
      liste/{lid}/meta/abituali         -> { m: { chiave: { nome, reparto, volte } } }
      codici/{ean}                      -> { a, r, x }               codici a barre imparati (comuni a tutti)          */
 (function () {
@@ -81,6 +83,9 @@
     .map(r => String(r).split("\t")).filter(r => r[0] && r[2]).map(r => [r[0], r[1] || "Varie", r[2]]);
   const icoDa = s => { const m = (s && s.exists() && s.data().icone) || {}, o = {};
     Object.keys(m).forEach(k => { if (typeof m[k] === "string" && m[k].length <= 8) o[k] = m[k]; }); return o; };
+  const mappa = s => { const m = (s && s.exists() && s.data().m) || {}; return Object.keys(m).filter(k => m[k] && m[k].nome).map(k => Object.assign({ id: k }, m[k])); };
+  const negDa = s => mappa(s).map(n => ({ id: n.id, nome: String(n.nome), ordine: Array.isArray(n.ordine) ? n.ordine.map(String) : [] }));
+  const carDa = s => mappa(s).filter(c => c.num).map(c => ({ id: c.id, nome: String(c.nome), num: String(c.num), tipo: String(c.tipo || "auto"), col: String(c.col || "") }));
   const abiDa = s => { const m = (s && s.exists() && s.data().m) || {};
     return Object.keys(m).filter(k => m[k] && m[k].nome).map(k => ({ k, nome: String(m[k].nome), reparto: String(m[k].reparto || "Altro"), volte: Number(m[k].volte) || 0 })); };
   const occDa = d => { const x = d.data() || {}; return { id: d.id, nome: String(x.nome || ""), data: String(x.data || ""), icona: String(x.icona || "🍽️"), arch: !!x.arch }; };
@@ -89,12 +94,13 @@
 
   async function stato(lid) {
     await init(); serveAccesso();
-    const [lst, art, abi, cat, occ, pia] = await conTempo(Promise.all([
+    const [lst, art, abi, cat, occ, pia, neg, car] = await conTempo(Promise.all([
       F.getDoc(L(lid)), F.getDocs(C(lid, "articoli")), F.getDoc(D(lid, "meta", "abituali")),
-      F.getDoc(D(lid, "meta", "catalogo")), F.getDocs(C(lid, "occasioni")), F.getDocs(C(lid, "piatti"))]), 30000);
+      F.getDoc(D(lid, "meta", "catalogo")), F.getDocs(C(lid, "occasioni")), F.getDocs(C(lid, "piatti")),
+      F.getDoc(D(lid, "meta", "negozi")), F.getDoc(D(lid, "meta", "carte"))]), 30000);
     if (!lst.exists()) throw errCod("nopin", "Questa lista non esiste più.");
     return { utente: String(lst.data().nome || ""), articoli: art.docs.map(artDa), abituali: abiDa(abi), catalogo: catDa(cat),
-             occasioni: occ.docs.map(occDa), piatti: pia.docs.map(piaDa), codici: null, icone: icoDa(cat) };
+             occasioni: occ.docs.map(occDa), piatti: pia.docs.map(piaDa), codici: null, icone: icoDa(cat), negozi: negDa(neg), carte: carDa(car) };
   }
 
   /* ---------- operazioni (stesse di Codice.gs, idempotenti) ---------- */
@@ -163,6 +169,19 @@
       if (i >= 0) X.cat.splice(i + 1, 0, [c, t, a]); else X.cat.push([c, t, a]);
       X.catMod = true;
     },
+    /* ----- supermercati e carte fedeltà ----- */
+    salvaNegozio(W, X, lid, n) {
+      const v = { nome: String(n.nome || "").trim().slice(0, 40), ordine: (n.ordine || []).map(String).slice(0, 200) }; if (!n.id || !v.nome) throw new Error("supermercato incompleto");
+      W.set(D(lid, "meta", "negozi"), { m: { [n.id]: v } }, { merge: true });
+      X.neg = X.neg.filter(x => x.id !== n.id).concat(Object.assign({ id: n.id }, v));
+    },
+    eliminaNegozio(W, X, lid, id) { W.set(D(lid, "meta", "negozi"), { m: { [String(id)]: F.deleteField() } }, { merge: true }); X.neg = X.neg.filter(x => x.id !== id); },
+    salvaCarta(W, X, lid, c) {
+      const v = { nome: String(c.nome || "").trim().slice(0, 40), num: String(c.num || "").slice(0, 200), tipo: String(c.tipo || "auto").slice(0, 10), col: String(c.col || "").slice(0, 10) };
+      if (!c.id || !v.nome || !v.num) throw new Error("carta incompleta");
+      W.set(D(lid, "meta", "carte"), { m: { [c.id]: v } }, { merge: true });
+    },
+    eliminaCarta(W, X, lid, id) { W.set(D(lid, "meta", "carte"), { m: { [String(id)]: F.deleteField() } }, { merge: true }); },
     /* ----- voci e sottovoci del catalogo ----- */
     nuovaVoce(W, X, lid, nome, icona, sotto, arts) {
       nome = String(nome || "").trim().slice(0, 40); sotto = String(sotto || "").trim().slice(0, 40);
@@ -180,6 +199,8 @@
         X.cat.forEach(r => { if (r[0] === vecchio) r[0] = nuovo; });
         for (const a of X.art.values()) if (a.reparto === vecchio) { W.update(D(lid, "articoli", a.id), { reparto: nuovo }); a.reparto = nuovo; }
         X.abi.forEach(h => { if (h.reparto === vecchio) W.set(D(lid, "meta", "abituali"), { m: { [h.k]: { reparto: nuovo } } }, { merge: true }); });
+        X.neg.forEach(n => { if (!n.ordine.includes(vecchio)) return; n.ordine = n.ordine.map(r => r === vecchio ? nuovo : r);
+          W.set(D(lid, "meta", "negozi"), { m: { [n.id]: { ordine: n.ordine } } }, { merge: true }); });
         delete X.ico[vecchio];
       }
       if (icona) X.ico[nuovo] = String(icona).slice(0, 8);
@@ -207,13 +228,14 @@
     await init(); serveAccesso();
     const usa = nomi => ops.some(o => nomi.includes(o.fn));
     const CATOPS = ["aggiungiCatalogo", "eliminaCatalogo", "nuovaVoce", "modificaVoce", "eliminaVoce", "modificaSotto", "eliminaSotto"];
-    const [a, p, c, h] = await conTempo(Promise.all([
+    const [a, p, c, h, g] = await conTempo(Promise.all([
       usa(["compra", "aggiungi", "aggiorna", "elimina", "ripristina", "modificaVoce"]) ? F.getDocs(C(lid, "articoli")) : null,
       usa(["eliminaOccasione"]) ? F.getDocs(C(lid, "piatti")) : null,
       usa(CATOPS) ? F.getDoc(D(lid, "meta", "catalogo")) : null,
-      usa(["modificaVoce"]) ? F.getDoc(D(lid, "meta", "abituali")) : null]), 30000);
+      usa(["modificaVoce"]) ? F.getDoc(D(lid, "meta", "abituali")) : null,
+      usa(["modificaVoce"]) ? F.getDoc(D(lid, "meta", "negozi")) : null]), 30000);
     const X = { art: new Map(a ? a.docs.map(d => [d.id, artDa(d)]) : []), pia: p ? p.docs.map(piaDa) : [], cat: c ? catDa(c) : [],
-                ico: c ? icoDa(c) : {}, abi: h ? abiDa(h) : [], acq: false, catMod: false };
+                ico: c ? icoDa(c) : {}, abi: h ? abiDa(h) : [], neg: g ? negDa(g) : [], acq: false, catMod: false };
     const W = scrittore(), errori = [];
     for (const o of ops) {
       try { if (!OPS[o.fn]) throw new Error("operazione sconosciuta"); OPS[o.fn].apply(null, [W, X, lid].concat(o.args || [])); }
