@@ -2,7 +2,7 @@
    debolissima, come nei supermercati) e intanto, se c'è rete, il browser scarica in silenzio la versione
    nuova, che si vedrà all'apertura successiva.
    Quando modifichi i file dell'app, cambia VERSIONE (es. spesa-v15). */
-const VERSIONE = 'spesa-v40';
+const VERSIONE = 'spesa-v41';
 const FILE = ['./', 'index.html', 'config.js', 'backend.js', 'codici.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

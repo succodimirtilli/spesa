@@ -13,7 +13,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>/* aspetto e tema scelti su questo telefono: applicati subito, prima di disegnare */
 (function(){try{var a=localStorage.getItem("spesa.aspetto"),t=localStorage.getItem("spesa.tema"),h=document.documentElement;
-  if(a==="formale"){h.classList.add("formale");document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" id="fontFormale">')}
+  var F=window.FONT_ASPETTO={formale:"Libre+Baskerville:wght@700&family=Source+Sans+3:wght@400;600;700",terminale:"IBM+Plex+Mono:wght@400;600",grande:"Atkinson+Hyperlegible:wght@400;700"};
+  if(F[a]){h.classList.add(a);document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+F[a]+'&display=swap" id="font-'+a+'">')}
   if(t==="chiaro"||t==="scuro")h.classList.add(t)}catch(e){}})();</script>
 <style>
 :root{--bg:#fbfaf6;--card:#fff;--ink:#1b2a1f;--mute:#5f6d62;--line:#e4e6dc;--green:#2f6b3a;--onGreen:#fff;--red:#d2412c;--soft:#eef4ea}
@@ -398,7 +399,60 @@ body.spesa .nm .tag{font-size:15px}
 .asp .seg button+button{border-left:1px solid var(--line)}
 .asp .seg button[aria-pressed=true]{background:var(--green);color:var(--onGreen);font-weight:700}
 .formale .asp,.formale .asp .seg,.formale .empty{border-radius:4px}.formale .asp .seg button{border-radius:0!important}
+.asp .r[hidden]{display:none}
+.asp .seg.quattro{flex-wrap:wrap}.asp .seg.quattro button{flex:1 0 50%}
+.asp .seg.quattro button:nth-child(odd){border-left:0}.asp .seg.quattro button:nth-child(n+3){border-top:1px solid var(--line)}
 body.spesa .aspBtn,body.spesa .asp{display:none!important}
+/* riquadri del catalogo: l'icona non si restringe e il numerino non copre il nome */
+.tile .e{flex:none}.tile:has(>.n) .t{padding-right:18px}
+
+/* ===== aspetto "Terminale" (omaggio al 3270): sempre scuro ===== */
+:root.terminale,:root.terminale.chiaro,:root.terminale.scuro,:root.terminale:not(.chiaro){--bg:#050806;--card:#050806;--ink:#33e06a;--mute:#4fc3d9;--line:#1d5a33;--green:#33e06a;--onGreen:#041008;--red:#ff5c5c;--soft:#0b2013;color-scheme:dark}
+.terminale body{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:15px}
+.terminale h1,.terminale h2,.terminale .bc b,.terminale .mese b{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-weight:600}
+.terminale .hd h1{font-size:min(20px,5.4vw);text-transform:uppercase;white-space:nowrap}
+.terminale #chi,.terminale .modale h2{color:#fff}
+.terminale .rep h2{font-size:15px;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:4px}
+.terminale .rep h2,.terminale .rep h2 span{color:#4fc3d9!important}
+.terminale .urgRep h2,.terminale .urgRep h2 span{color:#ffe14d!important}
+.terminale button:not(.acq),.terminale input,.terminale select,.terminale .tile,.terminale .login,.terminale .modale>div,.terminale .giorno,.terminale .kpi>div,.terminale .asp,.terminale .asp .seg,.terminale .empty,.terminale .edBox,.terminale .ordN li,.terminale #fbLogin .scelta{border-radius:0}
+.terminale .tabs button{text-transform:uppercase;font-size:12.5px;padding-left:2px;padding-right:2px}
+.terminale li.it{border-bottom-style:dotted}
+.terminale .nm{font-size:16px}.terminale .nm .sv{font-size:13px}
+.terminale .tile,.terminale .ch,.terminale .btn,.terminale .vista button,.terminale .strum button,.terminale .mspesa{font-size:14px}
+.terminale .bc b{font-size:17px}.terminale .foot{font-size:12px}
+.terminale .toast{border:1px solid var(--green)}
+.terminale body.spesa .nm{font-size:21px}.terminale body.spesa .nm .sv{font-size:15px}.terminale body.spesa .rep h2{font-size:19px}
+
+.terminale .kpi b,.terminale .sez,.grande .kpi b,.grande .sez{font-family:inherit}
+.terminale .mese,.terminale #catCerca,.terminale .azioni button,.terminale .aspBtn{border-radius:0}
+.terminale .modale>div{border:1px solid var(--green);border-bottom:0}
+
+/* ===== aspetto "Grande": massimo contrasto e scritte grandi ===== */
+:root.grande{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#8a8a8a;--green:#003f8a;--onGreen:#fff;--red:#b00000;--soft:#e8f0fb;--tit:#003f8a;--titT:#fff}
+@media (prefers-color-scheme:dark){:root.grande:not(.chiaro){--bg:#000;--card:#0d0d0d;--ink:#fff;--mute:#d6d6d6;--line:#7d7d7d;--green:#ffd633;--onGreen:#000;--red:#ff8a80;--soft:#262310;--tit:#ffd633;--titT:#000}}
+:root.grande.scuro{--bg:#000;--card:#0d0d0d;--ink:#fff;--mute:#d6d6d6;--line:#7d7d7d;--green:#ffd633;--onGreen:#000;--red:#ff8a80;--soft:#262310;--tit:#ffd633;--titT:#000}
+.grande body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:18px}
+.grande h1,.grande h2,.grande .bc b,.grande .mese b{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+.grande .hd h1{font-size:clamp(25px,7.4vw,32px)}
+.grande .rep h2{font-size:23px;background:var(--tit);padding:6px 12px;border-radius:8px}
+.grande .rep h2,.grande .rep h2 span{color:var(--titT)!important}
+.grande .urgRep h2{background:var(--ink)}.grande .urgRep h2,.grande .urgRep h2 span{color:var(--bg)!important}
+.grande .nm{font-size:23px;font-weight:700;line-height:1.25}.grande .nm .sv{display:block;font-size:17px;font-weight:400}
+.grande li.it{border-bottom:2px solid var(--line);min-height:70px;grid-template-columns:44px minmax(0,1fr) 54px 50px}
+.grande .acq svg{width:38px;height:38px}.grande .del{font-size:36px}.grande .urgB svg{stroke:var(--mute)}
+.grande .tabs button,.grande .strum button,.grande .tile,.grande .azioni button,.grande .vista button,.grande .ch,.grande .giorno,.grande input,.grande select{border-width:2px;border-color:var(--green)}
+.grande .tabs button{font-size:min(17px,4.3vw);padding-left:2px;padding-right:2px}
+.grande .strum button{font-size:18px;min-height:52px}
+.grande .tile .t{font-size:18px;font-weight:700}.grande .tile .s,.grande .nota,.grande .edNota{font-size:16px}.grande .tile .n{font-size:15px;line-height:24px;min-width:26px}
+.grande .ch,.grande .pz,.grande .chip,.grande .vista button,.grande .azioni button,.grande .aspBtn{font-size:17px}
+.grande .who,.grande .stato,.grande .mspesa,.grande .foot,.grande .asp .seg button,.grande .asp .r>b{font-size:16px}
+.grande .asp .r>b{width:76px}
+.grande #catCerca{font-size:18px;min-height:50px}
+.grande .asp .seg#segTema button{flex:1 1 auto;padding:0 6px}
+.grande .kpi>div,.grande .bars,.grande .giorno summary,.grande .sez,.grande .modale label.et{font-size:16px}
+.grande body.spesa .nm{font-size:28px}.grande body.spesa .nm .sv{font-size:19px}.grande body.spesa .rep h2{font-size:26px}.grande body.spesa li.it{min-height:80px;grid-template-columns:48px minmax(0,1fr) 60px 60px}
+.grande body.spesa .acq svg{width:44px;height:44px}
 </style>
 </head>
 <body>
@@ -501,8 +555,8 @@ body.spesa .aspBtn,body.spesa .asp{display:none!important}
   <div class="piedi"><button class="aspBtn" id="condBtn" type="button" aria-expanded="false" aria-controls="cond" hidden>👥 Condividi lista</button><button class="aspBtn" id="aspBtn" type="button" aria-expanded="false" aria-controls="asp">⚙ Aspetto</button></div>
   <div class="asp cond" id="cond" hidden></div>
   <div class="asp" id="asp" hidden>
-    <div class="r"><b>Aspetto</b><div class="seg" id="segAsp"><button type="button" data-v="classico">Classico</button><button type="button" data-v="formale">Formale</button></div></div>
-    <div class="r"><b>Tema</b><div class="seg" id="segTema"><button type="button" data-v="auto">Automatico</button><button type="button" data-v="chiaro">Chiaro</button><button type="button" data-v="scuro">Scuro</button></div></div>
+    <div class="r"><b>Aspetto</b><div class="seg quattro" id="segAsp"><button type="button" data-v="classico">Classico</button><button type="button" data-v="formale">Formale</button><button type="button" data-v="terminale">Terminale</button><button type="button" data-v="grande">Grande</button></div></div>
+    <div class="r" id="rTema"><b>Tema</b><div class="seg" id="segTema"><button type="button" data-v="auto">Automatico</button><button type="button" data-v="chiaro">Chiaro</button><button type="button" data-v="scuro">Scuro</button></div></div>
   </div>
   <div class="foot" id="foot"></div>
   </div>
@@ -751,16 +805,18 @@ function render(){
   if(!$("#vOcc").hidden){const i=document.querySelector("#occDett input");if(!i||(!i.value&&document.activeElement!==i))renderOcc()}
 }
 /* ---------- aspetto (Classico / Formale) e tema (Automatico / Chiaro / Scuro), per telefono ---------- */
-const FONT_FORMALE="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap";
-function leggiAsp(){let a="classico",t="auto";try{a=localStorage.getItem("spesa.aspetto")==="formale"?"formale":"classico";t=localStorage.getItem("spesa.tema")||"auto"}catch(e){}return{a,t}}
+const ASPETTI=["classico","formale","terminale","grande"],aspOk=a=>ASPETTI.includes(a)?a:"classico";
+function leggiAsp(){let a="classico",t="auto";try{a=aspOk(localStorage.getItem("spesa.aspetto"));t=localStorage.getItem("spesa.tema")||"auto"}catch(e){}return{a,t}}
 function applicaAsp(a,t){const h=document.documentElement;
-  h.classList.toggle("formale",a==="formale");h.classList.toggle("chiaro",t==="chiaro");h.classList.toggle("scuro",t==="scuro");
-  if(a==="formale"&&!$("#fontFormale")){const l=document.createElement("link");l.rel="stylesheet";l.href=FONT_FORMALE;l.id="fontFormale";document.head.appendChild(l)}
+  ASPETTI.slice(1).forEach(x=>h.classList.toggle(x,x===a));h.classList.toggle("chiaro",t==="chiaro");h.classList.toggle("scuro",t==="scuro");
+  const f=(window.FONT_ASPETTO||{})[a];
+  if(f&&!$("#font-"+a)){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";l.id="font-"+a;document.head.appendChild(l)}
   try{localStorage.setItem("spesa.aspetto",a);localStorage.setItem("spesa.tema",t)}catch(e){}
   $("#segAsp").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===a));
   $("#segTema").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===t));
+  $("#rTema").hidden=a==="terminale";                                   /* il Terminale è sempre scuro */
   const scuro=t==="scuro"||(t==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
-  document.querySelector('meta[name=theme-color]').content=scuro?(a==="formale"?"#11161e":"#141a15"):(a==="formale"?"#1f3a5f":"#2f6b3a");
+  document.querySelector('meta[name=theme-color]').content=a==="terminale"?"#050806":({classico:["#2f6b3a","#141a15"],formale:["#1f3a5f","#11161e"],grande:["#003f8a","#000000"]})[a][scuro?1:0];
 }
 {const x=leggiAsp();applicaAsp(x.a,x.t)}
 $("#aspBtn").addEventListener("click",e=>{const p=$("#asp");p.hidden=!p.hidden;e.currentTarget.setAttribute("aria-expanded",!p.hidden);if(!p.hidden)p.scrollIntoView({block:"nearest",behavior:"smooth"})});
@@ -769,7 +825,7 @@ function salvaAspConto(){if(!FB||!navigator.onLine)return;const x=leggiAsp();BE.
 async function prendiAspConto(){if(!FB||!navigator.onLine)return;
   try{await BE.init();if(!BE.conto())return;const p=await BE.leggiPref();
     if(!p||!p.aspetto){salvaAspConto();return}                           /* prima volta: l'account prende la scelta di questo telefono */
-    const a=p.aspetto==="formale"?"formale":"classico",t=["auto","chiaro","scuro"].includes(p.tema)?p.tema:"auto",x=leggiAsp();
+    const a=aspOk(p.aspetto),t=["auto","chiaro","scuro"].includes(p.tema)?p.tema:"auto",x=leggiAsp();
     if(a!==x.a||t!==x.t)applicaAsp(a,t)}catch(e){}}
 $("#segAsp").addEventListener("click",e=>{const b=e.target.closest("button");if(b){applicaAsp(b.dataset.v,leggiAsp().t);salvaAspConto()}});
 $("#segTema").addEventListener("click",e=>{const b=e.target.closest("button");if(b){applicaAsp(leggiAsp().a,b.dataset.v);salvaAspConto()}});
@@ -777,7 +833,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const x
 function renderTesta(){
   const open=S.articoli.filter(a=>!a.preso).length;
   $("#nOpen").hidden=!open;$("#nOpen").textContent=open;
-const RELEASE="3.3.1";   /* da aggiornare a ogni rilascio */
+const RELEASE="3.4";   /* da aggiornare a ogni rilascio */
 $("#foot").innerHTML=`© ${new Date().getFullYear()} Lista della spesa · Versione ${RELEASE} · Tutti i diritti riservati<br>Contatti: <a href="mailto:succodimirtilli@mail.com">succodimirtilli@mail.com</a>`;
   $("#cfg").hidden=SERVER;
   $("#chi").textContent=NOME?"Lista di "+NOME:"";
